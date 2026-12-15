@@ -27,7 +27,8 @@ IMG = lambda *p: os.path.join(HERE, "assets", *p)
 
 pdfmetrics.registerFont(TTFont("Mont", os.path.join(FONT_DIR, "Montserrat-Regular.ttf")))
 pdfmetrics.registerFont(TTFont("Mont-Bold", os.path.join(FONT_DIR, "Montserrat-Bold.ttf")))
-pdfmetrics.registerFont(TTFont("Mont-XBold", os.path.join(FONT_DIR, "Montserrat-ExtraBold.ttf")))
+pdfmetrics.registerFont(TTFont("Mont-SemiBold", os.path.join(FONT_DIR, "Montserrat-SemiBold.ttf")))
+pdfmetrics.registerFont(TTFont("Mont-Medium", os.path.join(FONT_DIR, "Montserrat-Medium.ttf")))
 pdfmetrics.registerFont(TTFont("Mont-Italic", os.path.join(FONT_DIR, "Montserrat-Italic.ttf")))
 pdfmetrics.registerFont(TTFont("Mont-BoldItalic", os.path.join(FONT_DIR, "Montserrat-BoldItalic.ttf")))
 pdfmetrics.registerFontFamily("Mont", normal="Mont", bold="Mont-Bold", italic="Mont-Italic", boldItalic="Mont-BoldItalic")
@@ -52,8 +53,8 @@ ST = {
     "small": style("small", fontSize=8.2, leading=12.2, textColor=MUTED),
     "white": style("white", textColor=white),
     "h_sec": style("h_sec", fontName="Mont-Bold", fontSize=19, leading=23, textColor=BLUE),
-    "h_big": style("h_big", fontName="Mont-XBold", fontSize=40, leading=42, textColor=white, alignment=TA_LEFT),
-    "h_cover": style("h_cover", fontName="Mont-XBold", fontSize=43, leading=45, textColor=white, alignment=TA_LEFT),
+    "h_big": style("h_big", fontName="Mont-Bold", fontSize=40, leading=42, textColor=white, alignment=TA_LEFT),
+    "h_cover": style("h_cover", fontName="Mont-Bold", fontSize=43, leading=45, textColor=white, alignment=TA_LEFT),
     "label": style("label", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=BLUE),
     "labelw": style("labelw", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=HexColor("#9ee7ff")),
     "quote": style("quote", fontName="Mont-Italic", fontSize=10, leading=15, textColor=INK),
@@ -134,12 +135,14 @@ class Book:
         else:
             self.c.setFillColor(white); self.c.rect(0, 0, W, H, stroke=0, fill=1); self.page_no()
 
-    def divider(self, number, title_markup):
+    def divider(self, number, title_markup, storyline=""):
         self.new_page(dark=True); self.ribbons(top=True, bottom=True)
         c = self.c
         y = H * 0.34
         y = self.para(number, "h_big", MX, y + 45, CW)
-        self.para(title_markup, "h_big", MX, y - 4, CW)
+        y = self.para(title_markup, "h_big", MX, y - 4, CW)
+        if storyline:
+            self.para(f'<font color="#dfe6ff">{storyline}</font>', "white", MX, y - 14, CW - 90)
 
     def heading_block(self, title):
         """Blue header band like 4.2 in template, white page below."""
@@ -189,7 +192,7 @@ class Book:
         y = self.para("Under Authority,<br/>In Authority", "h_cover", MX, H - 88, CW)
         y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture", MX, y - 8, CW)
         y = self.para('<font color="#c9d1ff">UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION</font>', "small", MX, y - 12, CW)
-        self.img_cover(IMG("template", "cover-team.jpg"), 0, 118, W, 315)
+        self.img_cover(IMG("relevant", "worship-congregation.jpg"), 0, 118, W, 315)
         c.setFillColor(DEEP); c.rect(0, 0, W, 118, stroke=0, fill=1)
         self.ribbons(bottom=True)
         self.para('<font color="#aeb8ff">Litein Senior School, Kericho County</font>', "small", MX, 102, 250)
@@ -205,7 +208,7 @@ class Book:
         c.setFillColor(BLUE2); c.rect(0, H - 185, W, 185, stroke=0, fill=1)
         self.ribbons(top=True)
         self.para("Opening<br/>Summary", "h_big", MX, H - 58, CW)
-        self.img_cover(IMG("template", "portrait-leader.jpg"), MX, H - 356, 150, 158)
+        self.img_cover(IMG("relevant", "bible-study.jpg"), MX, H - 356, 150, 158)
         colw = (CW - 168 - 24) / 2
         x1 = MX + 174; x2 = x1 + colw + 24
         txt1 = "God is rescuing a generation, and the rescued will become answers in their own time. They will answer in their homes. They will answer in school, in church and in the life of the nation. <i>Kizazi hiki hakitaokolewa ili kibaki kimya. Kitasimama mahali pake na kubeba nuru ya Kristo kwa ujasiri.</i>"
@@ -222,7 +225,7 @@ class Book:
 
         # 3 KEY OUTCOMES
         self.new_page()
-        self.img_cover(IMG("template", "group-laptop.jpg"), 0, H - 285, W, 285)
+        self.img_cover(IMG("relevant", "worship-youth.jpg"), 0, H - 285, W, 285)
         y = H - 330
         y = self.para("WHAT THIS BOOK WILL BUILD", "label", MX, y, CW)
         y = self.para("Key Outcomes", "h_sec", MX, y - 4, CW)
@@ -253,10 +256,10 @@ class Book:
         self.para('<font color="#aeb8ff">CHRISCO YOUTH AFLAME. UNDER CHRISCO FELLOWSHIP OF CHURCHES WORLDWIDE</font>', "small", MX, 78, CW)
 
         # 5 divider 01
-        self.divider("01", "A Generation<br/>Being Rescued")
+        self.divider("01", "A Generation<br/>Being Rescued", "The story begins at camp in Kericho, where God spoke of a rescued generation that would become answers in its time.")
         # 6 section 1
         self.new_page()
-        self.img_cover(IMG("template", "three-leaders.jpg"), 0, H - 220, W, 220)
+        self.img_cover(IMG("relevant", "Kericho-tea.jpg"), 0, H - 220, W, 220)
         y = H - 252
         y = self.para("1.1 The gate and the watchman", "h_sec", MX, y, CW)
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y - 6, CW)
@@ -303,7 +306,7 @@ class Book:
         self.ribbons(bottom=True)
 
         # 8 divider 02
-        self.divider("02", "What Authority<br/>Truly Is")
+        self.divider("02", "What Authority<br/>Truly Is", "A rescued generation now asks a foundational question. Where does authority come from, and how is it different from power?")
         # 9 details
         self.new_page()
         y = H - 64
@@ -361,10 +364,10 @@ class Book:
         self.new_page()
         y = H - 64
         y = self.para("2.5 Pictures that preach", "h_sec", MX, y, CW)
-        pics = [(IMG("template", "table-talk.jpg"), "<i>Picha</i> 1", "Words at the table", "Authority often travels through speech, counsel and direction."),
-                (IMG("template", "audience.jpg"), "<i>Picha</i> 2", "A listening people", "A teachable gathering makes room for formation."),
-                (IMG("template", "group-discussion.jpg"), "<i>Picha</i> 3", "Learning together", "Growth deepens where questions are handled in order."),
-                (IMG("template", "small-meeting.jpg"), "<i>Picha</i> 4", "Covering and counsel", "No believer grows well in total isolation.")]
+        pics = [(IMG("relevant", "Jerusalem-gate.jpg"), "<i>Picha</i> 1", "The gate at Jerusalem", "The watchman first submits at the gate, then he is trusted to guard it."),
+                (IMG("relevant", "worship-congregation.jpg"), "<i>Picha</i> 2", "A worshipping generation", "A rescued generation lifts its hands because its heart has come under God."),
+                (IMG("relevant", "shepherd.jpg"), "<i>Picha</i> 3", "The shepherd pattern", "True authority serves, protects and guides like a shepherd."),
+                (IMG("relevant", "bible-study.jpg"), "<i>Picha</i> 4", "The open Word", "Authority begins where the Word of God is opened and obeyed.")]
         colw = (CW - 12) / 2
         for i, (path, day, t, b) in enumerate(pics):
             x = MX + (i % 2) * (colw + 12); top = y - (i // 2) * 218
@@ -377,7 +380,7 @@ class Book:
         self.para('<font color="white"><b>Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.</b></font>', "white", MX, 62, CW)
 
         # 12 divider 03
-        self.divider("03", "Submission<br/>From the Heart")
+        self.divider("03", "Submission<br/>From the Heart", "Authority has been defined. Now the teaching moves from the mind to the heart, where true submission is born.")
         # 13 comparison
         self.new_page()
         y = H - 64
@@ -415,7 +418,7 @@ class Book:
         # 14 child story
         self.new_page()
         y = self.heading_block("3.3 Sitting outside, standing inside")
-        self.img_cover(IMG("template", "crowd-smile.jpg"), MX, y - 218, CW, 218)
+        self.img_cover(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 218, CW, 218)
         y -= 238
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 6, CW)
@@ -432,7 +435,7 @@ class Book:
         self.para("Submission is not weakness. It takes strength to bring the heart under God when pride wants a public victory.", "body", MX, y, CW)
 
         # 15 divider 04
-        self.divider("04", "Under Authority<br/>Before In Authority")
+        self.divider("04", "Under Authority<br/>Before In Authority", "The heart is willing. Scripture now shows why the submitted life can resist darkness and why Jesus is the pattern.")
         # 16 journey table
         self.new_page()
         y = H - 64
@@ -460,13 +463,13 @@ class Book:
         # 17 quotes
         self.new_page()
         y = self.heading_block("4.2 Reflections from the message")
-        self.img_cover(IMG("template", "students-writing2.jpg"), MX, y - 200, CW, 200)
+        self.img_cover(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200)
         y -= 220
         c.setFillColor(BLUE); c.rect(MX, y - 38, CW, 38, stroke=0, fill=1)
         self.para('<font color="white">These are not decorative lines. They are handles for carrying the teaching through the week.</font>', "white", MX + 16, y - 12, CW - 32)
         y -= 56
-        quotes = [("He that can submit to authority can be given authority.", IMG("template", "portrait-man.jpg")),
-                  ("<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>", IMG("template", "woman-desk.jpg"))]
+        quotes = [("He that can submit to authority can be given authority.", IMG("relevant", "doorway-light.jpg")),
+                  ("<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>", IMG("relevant", "open-door.jpg"))]
         for q, path in quotes:
             c.setFillColor(SOFT); c.rect(MX, y - 108, CW, 108, stroke=0, fill=1)
             self.para(q, "quote", MX + 18, y - 16, CW - 190)
@@ -483,10 +486,10 @@ class Book:
         y = self.para("The sons of Sceva tried to use the name of Jesus as a formula. The evil spirit answered with a question that still exposes empty religion. Jesus was known, and Paul was known, yet the men themselves were unknown in that realm. <i>Yesu anajulikana, Paulo anajulikana, lakini wewe umesimama chini ya nani?</i> Words without submission could not carry the weight of that battle.", "body", MX, y - 4, CW)
         y = self.para("Satan also met boundaries around Job. He could touch only what God permitted. Darkness understands limits even when believers ignore them. James therefore gives the order of victory.", "body", MX, y - 6, CW)
         y = self.scripture("James 4:7", "Submit yourselves therefore to God. Resist the devil, and he will flee from you.", "<i>Kunyenyekea hutangulia, upinzani hufuata, na adui hukimbia.</i>", y - 8)
-        self.img_cover(IMG("template", "presentation.jpg"), MX, 62, CW, 118)
+        self.img_cover(IMG("relevant", "doorway-light.jpg"), MX, 62, CW, 118)
 
         # 19 divider 05
-        self.divider("05", "Those Who Submitted<br/>and Rose")
+        self.divider("05", "Those Who Submitted<br/>and Rose", "The pattern becomes people. Samuel, Joseph, Ruth and David walked this road, while others fell through rebellion.")
         # 20 comparison table
         self.new_page()
         y = H - 64
@@ -514,9 +517,9 @@ class Book:
         # 21 sermon quotes
         self.new_page()
         y = self.heading_block("5.2 Lines to carry home")
-        cards = [("<i>Ukweli unaosemwa kwa roho ya uasi bado unaweza kuumiza, kwa sababu mdomo umesema lakini moyo umekataa utaratibu wa Mungu.</i>", IMG("template", "portrait-young.jpg")),
-                 ("A believer must learn to ask more than whether a sentence is factual. The deeper question concerns the spirit carrying the sentence.", IMG("template", "laptop-smile.jpg")),
-                 ("<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>", IMG("template", "young-writing.jpg"))]
+        cards = [("<i>Ukweli unaosemwa kwa roho ya uasi bado unaweza kuumiza, kwa sababu mdomo umesema lakini moyo umekataa utaratibu wa Mungu.</i>", IMG("relevant", "mountain-path.jpg")),
+                 ("A believer must learn to ask more than whether a sentence is factual. The deeper question concerns the spirit carrying the sentence.", IMG("relevant", "bible-study.jpg")),
+                 ("<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>", IMG("relevant", "worship-youth.jpg"))]
         for q, path in cards:
             c.setFillColor(SOFT); c.rect(MX, y - 118, CW, 118, stroke=0, fill=1)
             self.para(q, "quote", MX + 18, y - 16, CW - 190)
@@ -539,10 +542,10 @@ class Book:
         for item in watch:
             self.para(item, "body9", MX + 16, y - 2, CW - 16)
             c.setFillColor(CYAN); c.rect(MX, y - 13, 6, 6, stroke=0, fill=1); y -= 24
-        self.img_cover(IMG("template", "audience2.jpg"), MX, 62, CW, 126)
+        self.img_cover(IMG("relevant", "shepherd.jpg"), MX, 62, CW, 126)
 
         # 23 divider 06
-        self.divider("06", "Recognise, Honour<br/>and Carry")
+        self.divider("06", "Recognise, Honour<br/>and Carry", "The teaching now comes home to parents, church, school, work and nation, and ends with seven days of practice.")
         # 24 recommendations
         self.new_page(dark=True)
         c.setFillColor(BLUE2); c.rect(0, H - 210, W, 210, stroke=0, fill=1); self.ribbons(top=True)
