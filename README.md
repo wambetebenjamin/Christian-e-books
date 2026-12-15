@@ -7,7 +7,7 @@ Browser-based, print-ready Christian youth ebooks for **CHRISCO Youth Aflame**, 
 1. **The Balanced Berean** — [`index.html`](index.html) · PDF: [`The-Balanced-Berean-CHRISCO-Youth-Aflame.pdf`](The-Balanced-Berean-CHRISCO-Youth-Aflame.pdf)
    *How to test the preaching without quenching the fire.*
 2. **Under Authority, In Authority — Chini ya Mamlaka, Ndani ya Mamlaka** by **Pastor Joel Karanja** — [`under-authority-in-authority/index.html`](under-authority-in-authority/index.html) · PDF: [`under-authority-in-authority/Under-Authority-In-Authority-CHRISCO-Youth-Aflame.pdf`](under-authority-in-authority/Under-Authority-In-Authority-CHRISCO-Youth-Aflame.pdf)
-   *Understanding Spiritual Authority and Submission — Kuelewa Mamlaka ya Kiroho na Kunyenyekea.* Preached at CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County (1 December 2026). English woven with Kiswahili, with free internet photographs (credited in the book). Rebuild its PDF with `under-authority-in-authority/build-pdf.py` (requires `reportlab` + `pillow`).
+   *Understanding Spiritual Authority and Submission — Kuelewa Mamlaka ya Kiroho na Kunyenyekea.* Preached at CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County (1 December 2026). English flowing with italic Kiswahili, redesigned to replicate the supplied `topic nice.pdf` (royal blue ribbons, numbered outcomes, contents and divider pages, tables and photo grids, using pictures extracted from that file). Rebuild its PDF with `under-authority-in-authority/build-pdf.py` (requires `reportlab` + `pillow`).
 
 ## View locally
 

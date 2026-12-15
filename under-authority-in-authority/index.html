@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0c1f16" />
-  <meta name="description" content="Under Authority, In Authority — Chini ya Mamlaka, Ndani ya Mamlaka. A CHRISCO Youth Aflame book by Pastor Joel Karanja on spiritual authority and submission, preached at CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County." />
+  <meta name="theme-color" content="#18247e" />
+  <meta name="description" content="Under Authority, In Authority by Pastor Joel Karanja. A CHRISCO Youth Aflame book on spiritual authority and submission, preached at CHRISCO NYABOKEKI Youth Camp in Litein Senior School, Kericho County." />
   <title>Under Authority, In Authority | CHRISCO Youth Aflame</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
@@ -21,406 +21,280 @@
       <span><b>CHRISCO</b><small>YOUTH AFLAME</small></span>
     </a>
     <nav aria-label="Book controls">
-      <a class="library-link" href="../index.html">← The Balanced Berean</a>
+      <a class="library-link" href="../index.html">The Balanced Berean</a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle reading theme" title="Toggle reading theme">☼</button>
       <a class="download-btn" id="downloadBtn" href="Under-Authority-In-Authority-CHRISCO-Youth-Aflame.pdf" download><span>↓</span> Download PDF</a>
     </nav>
   </header>
 
   <main>
-    <!-- ================= COVER ================= -->
     <section class="cover" id="cover">
-      <img class="cover-image" src="assets/cover-worship.jpg" alt="A congregation worshipping with raised hands" />
-      <div class="cover-shade"></div>
+      <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="cover-copy">
-        <p class="eyebrow"><span></span> CHRISCO Youth Aflame · A Camp Message Book</p>
-        <h1>Under Authority,<br><em>In Authority</em></h1>
-        <p class="subtitle">Chini ya Mamlaka, Ndani ya Mamlaka</p>
-        <p class="cover-note">Understanding Spiritual Authority &amp; Submission<br>Kuelewa Mamlaka ya Kiroho na Kunyenyekea</p>
-        <p class="cover-author">Pastor <b>Joel Karanja</b></p>
-        <a class="start-reading" href="#karibu">Anza kusoma · Begin reading <span>↓</span></a>
+        <p class="eyebrow">CHRISCO Youth Aflame</p>
+        <h1>Under Authority,<br>In Authority</h1>
+        <p class="subtitle"><i>Chini ya mamlaka, ndani ya mamlaka</i></p>
+        <p class="cover-note">Understanding spiritual authority and submission</p>
+        <a class="start-reading" href="#summary">Begin reading <span>↓</span></a>
       </div>
-      <blockquote class="cover-verse">“God is rescuing a generation who, in their time, will be answers.”<cite>Mungu anaokoa kizazi ambacho, kwa wakati wake, kitakuwa majibu</cite></blockquote>
-    </section>
-
-    <!-- ================= KARIBU ================= -->
-    <section class="welcome content-shell" id="karibu">
-      <div class="section-label">Karibu · Welcome, flame carrier</div>
-      <div class="welcome-grid">
-        <h2>He who can submit<br><i>can be trusted<br>with authority.</i></h2>
-        <div>
-          <p class="lead">This book carries one sentence that can reorder a whole generation: <strong>yeye anayeweza kunyenyekea chini ya mamlaka, ndiye anayeweza kupewa mamlaka</strong> — the one who has learned to be under authority is the one God can place in authority.</p>
-          <p>At the gate of a city, the watchman does not argue with the gate. <i>Kama mlinzi wa lango</i>, he first submits to the authority at the gate — and only then is he trusted to guard it. This book is about that gate: what authority is, where it comes from, how to submit to it from the heart (<i>kutoka moyoni</i>), and how to carry it with humility when God places it in your hands.</p>
-          <p>It is written in English woven with Kiswahili — the way the message was preached, the way we live. <b>Soma polepole. Read slowly. Open your Bible. Let the Word examine you.</b></p>
-        </div>
-      </div>
-
-      <div class="occasion-card">
-        <img src="assets/Kericho-tea.jpg" alt="Tea farming in the green hills of Kericho, Kenya" />
-        <div>
-          <p class="mini-label">Mahali na wakati · The occasion</p>
-          <h3>Preached at CHRISCO NYABOKEKI Youth Camp</h3>
-          <p>Litein Senior School, <b>Kericho County</b>, Kenya — <b>1st December 2026</b>. A CHRISCO Youth Aflame gathering under <b>CHRISCO Fellowship of Churches Worldwide</b>, among the green tea hills of Kericho — a reminder that God raises and rescues a generation right where they are planted.</p>
-          <p class="occasion-verse">“Let every soul be subject unto the higher powers. For there is no power but of God.” <span>— Romans 13:1 · Warumi 13:1</span></p>
-        </div>
+      <figure class="cover-photo">
+        <img src="assets/template/cover-team.jpg" alt="People rejoicing together with hands raised" />
+        <figcaption>
+          <span>Litein Senior School, Kericho County</span>
+          <span>1 December 2026</span>
+        </figcaption>
+      </figure>
+      <div class="cover-author">
+        <p>Prepared from a camp message by</p>
+        <strong>Pastor Joel Karanja</strong>
+        <small>CHRISCO NYABOKEKI Youth Camp</small>
       </div>
     </section>
 
-    <!-- ================= TOC ================= -->
+    <section class="welcome content-shell" id="summary">
+      <div class="blue-band">
+        <p class="section-label light">Opening Summary</p>
+        <h2>God is rescuing<br>a generation</h2>
+      </div>
+      <div class="summary-grid">
+        <img src="assets/template/portrait-leader.jpg" alt="Portrait from the supplied design edition" />
+        <div class="prose">
+          <p class="lead">God is rescuing a generation, and the rescued will become answers in their own time. They will answer in their homes. They will answer in school, in church and in the life of the nation. <i>Kizazi hiki hakitaokolewa ili kibaki kimya. Kitasimama mahali pake na kubeba nuru ya Kristo kwa ujasiri.</i></p>
+          <p>Such a generation must understand authority. A young person can be gifted and still be out of order. A voice can be strong and still lack permission. The camp message returned again and again to one foundation. Every authority that truly stands has come from God, and every heart that learns to stand under God will know how to carry what God entrusts to it.</p>
+          <p><i>Moyo unaojua kunyenyekea leo ndio moyo unaoweza kuaminiwa kesho.</i> Today the heart learns. Tomorrow the hand may lead. Between learning and leading stands the gate, and at the gate the watchman first submits.</p>
+        </div>
+        <div class="summary-side">
+          <p>The message follows the pattern of Scripture from Eden to the early church. It begins with God who rules. It comes to Jesus who submitted. It then calls every young believer to recognise rightful authority, to submit from the heart and to carry authority with humility.</p>
+          <span class="gradient-line"></span>
+          <p><i>Karibu sana. Soma polepole, fungua Biblia yako, na uruhusu Neno likufundishe.</i></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="outcomes content-shell">
+      <img class="wide-photo" src="assets/template/group-laptop.jpg" alt="A group gathered closely around a laptop" />
+      <p class="section-label">What this book will build</p>
+      <h2 class="blue-title">Key Outcomes</h2>
+      <div class="number-grid">
+        <section><span>01</span><i></i><p>A clear understanding of authority and the difference between authority and power.</p></section>
+        <section><span>02</span><i></i><p>A willing heart that submits to God and honours the authority God has placed over it.</p></section>
+        <section><span>03</span><i></i><p>Biblical courage to resist the devil from a submitted position, just as James teaches.</p></section>
+        <section><span>04</span><i></i><p>Humility to carry future authority as a trust from God and as service to people.</p></section>
+      </div>
+      <div class="two-columns">
+        <p>The teaching is drawn from Pastor Joel Karanja’s sermon notes and from the spoken message at camp. The spoken illustrations have been kept close to the preaching, because the pictures carry the teaching into everyday life. A traffic officer, a thief entering a house, a child answering a parent and singers giving way to the one coordinating a meeting all open the same door.</p>
+        <p>At the end there is a seven day guide for personal devotion. Each day carries Scripture, a heart check and one simple act of obedience. <i>Usisome tu ili ujue zaidi. Soma ili ubadilike, na ubadilike ili ubebe moto bila kupoteza msimamo.</i></p>
+      </div>
+    </section>
+
     <aside class="toc-wrap" aria-label="Table of contents">
+      <div class="ribbons small" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="content-shell toc">
-        <p class="section-label light">Ndani ya kitabu · Inside this book</p>
+        <h2>Table of<br>Contents</h2>
         <ol>
-          <li><a href="#introduction"><span>00</span><b>A Generation Being Rescued</b><small>Kizazi kinachookolewa</small></a></li>
-          <li><a href="#chapter-1"><span>01</span><b>What Is Authority?</b><small>Mamlaka ni nini?</small></a></li>
-          <li><a href="#chapter-2"><span>02</span><b>The Genesis of Authority</b><small>Mwanzo wa mamlaka</small></a></li>
-          <li><a href="#chapter-3"><span>03</span><b>Submission From the Heart</b><small>Kunyenyekea kutoka moyoni</small></a></li>
-          <li><a href="#chapter-4"><span>04</span><b>Under Authority Before In Authority</b><small>Kabla hujapewa, jifunze kunyenyekea</small></a></li>
-          <li><a href="#chapter-5"><span>05</span><b>Jesus, the Submitted Son</b><small>Yesu, Mwana aliyenyenyekea</small></a></li>
-          <li><a href="#chapter-6"><span>06</span><b>Those Who Submitted — and Rose</b><small>Walionyenyekea, wakainuliwa</small></a></li>
-          <li><a href="#chapter-7"><span>07</span><b>When Rebellion Spoke</b><small>Wakati uasi uliposema</small></a></li>
-          <li><a href="#chapter-8"><span>08</span><b>Recognise, Honour, Carry</b><small>Tambua · Heshimu · Beba kwa unyenyekevu</small></a></li>
-          <li><a href="#field-guide"><span>09</span><b>The Youth Aflame Field Guide</b><small>Siku saba za kutembea ndani yake</small></a></li>
+          <li><a href="#section-1"><span>A Generation Being Rescued</span><b>01</b></a></li>
+          <li><a href="#section-2"><span>What Authority Truly Is</span><b>02</b></a></li>
+          <li><a href="#section-3"><span>Submission From the Heart</span><b>03</b></a></li>
+          <li><a href="#section-4"><span>Under Authority Before In Authority</span><b>04</b></a></li>
+          <li><a href="#section-5"><span>Those Who Submitted and Rose</span><b>05</b></a></li>
+          <li><a href="#section-6"><span>Recognise, Honour and Carry</span><b>06</b></a></li>
         </ol>
+        <p class="toc-page">CHRISCO Youth Aflame</p>
       </div>
     </aside>
 
     <article>
-      <!-- ================= INTRODUCTION ================= -->
-      <section class="chapter content-shell" id="introduction" data-chapter="Introduction">
-        <header class="chapter-head">
-          <p class="chapter-number">Introduction <span>00</span></p>
-          <h2>A Generation<br><i>Being Rescued</i></h2>
-          <p class="chapter-deck">Kizazi kinachookolewa — rescued to become answers.</p>
-        </header>
+      <section class="divider" id="section-1">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>01</p><h2>A Generation<br>Being Rescued</h2>
+      </section>
+      <section class="chapter content-shell">
+        <img class="wide-photo" src="assets/template/three-leaders.jpg" alt="Three people standing together in an office" />
         <div class="prose">
-          <p class="dropcap">There is a generation God is rescuing — <i>kizazi ambacho Mungu anaokoa</i> — not merely to survive its time, but in its time to <strong>be answers</strong>: answers in their homes, in their schools, in the Church, and in the nation. But answers are not produced by volume. They are produced by alignment. And alignment begins at the gate of authority.</p>
-          <p>From the first day at NYABOKEKI Youth Camp, one foundation was laid again and again: <b>hakuna mamlaka ila ile imetoka kwa Mungu</b> — there is no authority except that which comes from God. If that is true, then how we respond to authority is never a small matter. When you resist rightful authority, you are not only resisting a person; you are resisting the God who placed them there.</p>
-
+          <h3 class="blue-title">1.1 The gate and the watchman</h3>
+          <p class="dropcap">There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.</p>
+          <p>God is raising a generation that will be answers, and answers must be aligned. Talent can open a room and character can keep a room, yet submission gives a life its rightful place under God. The young person who refuses every covering will struggle to carry weight later. The one who learns well under authority is being prepared in secret.</p>
           <div class="scripture-card">
-            <div class="scripture-ref">Romans 13:1 <small>Warumi 13:1</small></div>
-            <blockquote>“Let every soul be subject unto the higher powers. For there is no power but of God: the powers that be are ordained of God.”</blockquote>
-            <p class="swahili-line">“Kila mtu na atii mamlaka iliyo juu yake; kwa maana hakuna mamlaka isiyotoka kwa Mungu.”</p>
+            <p class="mini-label">Romans 13:1</p>
+            <blockquote>Let every soul be subject unto the higher powers. For there is no power but of God: the powers that be are ordained of God.</blockquote>
+            <p><i>Roho inayomcha Mungu hujifunza kusimama kwa heshima mahali ambapo Mungu ameisimamisha.</i></p>
           </div>
-
-          <h3>Like a watchman at the gate</h3>
-          <p><i>Kama mlinzi wa lango</i> — like a watchman at the gate, you submit to the authority at the gate. The watchman is not weak because he submits. His submission is precisely what qualifies him to stand at the gate with authority of his own. Remove submission, and the same man is no longer a watchman — he is a stranger outside the wall.</p>
-          <p>Young person, hear this with both ears: <strong>submission is not the enemy of your future; it is the doorway into it.</strong> <i>Kunyenyekea sio udhaifu.</i> Submission is not weakness. It is the pathway — <i>njia</i> — to exaltation.</p>
-
-          <aside class="pullquote"><span>“</span><p>He that can submit to authority can be given authority.</p></aside>
-          <p class="pullquote-sw">Anayeweza kunyenyekea chini ya mamlaka, anaweza kupewa mamlaka.</p>
+          <h3 class="blue-title">1.2 Why this matters now</h3>
+          <p>Our generation loves speed. A clip travels fast, a gift announces itself fast and a platform can appear in one night. Scripture moves with another wisdom. God forms a vessel before He fills a vessel in public. Joseph served in a house and then in a prison. Samuel slept near the ark while learning the voice of God. David returned to the sheep after the oil had touched his head.</p>
+          <p><i>Mungu hafanyi haraka ya kumtuma mtu ambaye bado hajafundishwa kukaa chini yake.</i> The seasons of being under are not wasted seasons. They are the workshop of authority.</p>
+          <div class="three-bars">
+            <section><h4>God forms</h4><p>The hidden season teaches the heart to hear, to wait and to obey.</p></section>
+            <section><h4>God aligns</h4><p>Rightful authority gives covering, correction and direction to a growing life.</p></section>
+            <section><h4>God entrusts</h4><p>The submitted heart can now serve people without being ruled by pride.</p></section>
+          </div>
         </div>
       </section>
 
-      <figure class="full-bleed"><img src="assets/worship-youth.jpg" alt="Young worshippers with a hand raised and a hand on the heart" /><figcaption>A submitted heart still burns. <span>Moyo ulionyenyekea bado unawaka.</span></figcaption></figure>
-
-      <!-- ================= CHAPTER 1 ================= -->
-      <section class="chapter content-shell" id="chapter-1" data-chapter="Chapter 1">
-        <header class="chapter-head split-head">
-          <p class="chapter-number">Chapter <span>01</span></p>
-          <h2>What Is<br><i>Authority?</i></h2>
-          <p class="chapter-deck">Mamlaka ni nini? First, separate authority from power.</p>
-        </header>
+      <section class="divider" id="section-2">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>02</p><h2>What Authority<br>Truly Is</h2>
+      </section>
+      <section class="chapter content-shell">
         <div class="prose">
-          <p class="dropcap">Authority is <strong>the right to lead, to decide, or to act — given by someone higher</strong>. Say it until it settles: <i>mamlaka ni haki ya kuongoza, kuamua, au kutenda, iliyopewa na aliye juu yako.</i> Authority is given. <b>Mamlaka imepewa.</b> It is never seized, never assumed, and never self-declared.</p>
-          <p>Power is different. <strong>Power is the ability to do something</strong> — <i>uwezo wa kufanya jambo</i>. You can have power without authority, and that difference explains half the confusion in our generation.</p>
-
-          <div class="two-cards">
-            <section><span class="card-icon">♛</span><h3>Authority · Mamlaka</h3><p>The <b>right</b> to lead, decide or act — delegated by a higher authority.</p><b>It is given · Imepewa</b></section>
-            <section><span class="card-icon outline">⚡</span><h3>Power · Uwezo</h3><p>The <b>ability</b> to do something — skill, strength, voice, opportunity.</p><b>Ability alone is not permission</b></section>
+          <h3 class="blue-title">2.1 Authority is given</h3>
+          <p class="dropcap">Authority is the right to lead, the right to decide and the right to act, and that right is given by one who is higher. <i>Mamlaka haizaliwi ndani ya kiburi cha mtu. Hupewa, hubebwa kwa uaminifu na itatolewa hesabu mbele za Mungu.</i> This one sentence protects us from presumption. We do not appoint ourselves into places God has not given us.</p>
+          <p>Power tells a different story. Power is ability. A person may have strength, skill, money, knowledge or a voice that carries far. Ability alone does not create permission. A thief may know how to enter a house in silence, yet the house is not his. <i>Uwezo wa kuingia sio ruhusa ya kuingia.</i> In the Kingdom, gifting must never be confused with authorisation.</p>
+          <h3 class="blue-title">2.2 The officer whose hand stops traffic</h3>
+          <p>A bus slows down because an officer raises a hand. The officer has not pushed the bus, and the driver may be older or stronger than the officer. <i>Askari hajasukuma gari, lakini mkono wake umebeba sauti ya serikali.</i> People respond to the office standing behind the person. Even when the light shows red, traffic can move when the officer gives direction, because an authorised voice is governing that place.</p>
+          <p>Pastor Joel used his own presence at camp to make the point tender and clear. He had a voice to speak, yet he stood to preach because permission had been given for that assignment. <i>Neno linapopewa nafasi yake, moyo ulio chini ya utaratibu husema kwa amani.</i> The lesson travels into church, school and home. Do the work God has assigned, and honour the order through which the assignment came.</p>
+          <div class="detail-table">
+            <section><b>Authority</b><p>The right to act. It comes from a higher source and carries accountability.</p></section>
+            <section><b>Power</b><p>The ability to act. It becomes safe and fruitful when it moves under authority.</p></section>
+            <section><b>Delegation</b><p>A trust placed in the hands of another. The trust still belongs to the giver.</p></section>
+            <section><b>Spiritual authority</b><p>Authority received from God to serve, to protect, to teach and to advance His Kingdom.</p></section>
           </div>
+          <h3 class="blue-title">2.3 It began with God</h3>
+          <p>Authority did not begin with earthly governments. It began with God. The earth is the Lord’s, and everything in it belongs to Him. He then entrusted creation to humanity, and from that moment authority carried both honour and accountability. Daniel saw the same truth over kingdoms. The Most High rules, He lifts up and He brings down.</p>
+          <p>The Kingdom of God is not driven by human appetite or popular mood. <i>Katika ufalme wa Mungu, neno la Mfalme hubeba uzito wa mwisho.</i> When God speaks righteousness, His word stands. When He appoints, heaven backs the appointment. Our response to delegated authority therefore reaches beyond a person. It touches the God who delegated it.</p>
+        </div>
+        <div class="photo-grid">
+          <figure><img src="assets/template/hall.jpg" alt="Rows of chairs in a large hall"><figcaption><b>The hall of learning</b><p>A gathered people become teachable when every heart takes its place.</p></figcaption></figure>
+          <figure><img src="assets/template/audience.jpg" alt="People seated and listening"><figcaption><b>The posture of hearing</b><p><i>Kusikiliza ni mlango wa kwanza wa kujifunza.</i></p></figcaption></figure>
+          <figure><img src="assets/template/table-talk.jpg" alt="People talking around a glass table"><figcaption><b>Order in conversation</b><p>Authority often moves through words, counsel and clear direction.</p></figcaption></figure>
+          <figure><img src="assets/template/small-meeting.jpg" alt="A small meeting around a table"><figcaption><b>Covering and counsel</b><p>No one grows well while refusing every voice God has given for guidance.</p></figcaption></figure>
+        </div>
+      </section>
 
-          <h3>The officer at the road · Askari wa barabarani</h3>
-          <p>Why does a bus driver stop when a traffic officer simply raises a hand? <i>Mbona dereva husimamisha gari askari anapoinua mkono?</i> The officer has never pushed a bus to make it stop. He is a man like you and me — but he was trained, and then he was <b>given</b> authority to work that road. Behind his raised hand stands a whole government. You do not stop because the officer is bigger than you; you stop because of the authority behind him. Even when the traffic light is red, if that officer waves you on, you go — because authority is speaking.</p>
-          <p>So it is in the Kingdom. Pastor Joel could speak at the camp because he had the <i>power</i> to speak — a voice, words, a message. But he stood to preach because he had been <b>given the authority</b> to preach in that camp. <i>Uwezo wa kuongea sio ruhusa ya kuhubiri.</i> The ability to speak is not the permission to preach.</p>
-          <p>A thief may have the ability — even the skill — to enter your house. <i>Mwizi anaweza kuwa na uwezo wa kuingia nyumbani kwako.</i> But he has no authority to enter. Ability without authorisation is trespass, in a house and in the Kingdom.</p>
+      <section class="divider" id="section-3">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>03</p><h2>Submission<br>From the Heart</h2>
+      </section>
+      <section class="chapter content-shell">
+        <div class="prose">
+          <h3 class="blue-title">3.1 Willingly, not by force</h3>
+          <p class="dropcap">Submission is a willing placing of oneself under rightful authority. <i>Haujalazimishwa. Moyo umeamua, mwili umekubali na roho imesimama kwa amani chini ya utaratibu wa Mungu.</i> Where willingness is absent, authority may still enforce its instruction, yet enforcement is costly. A willing heart travels lighter and learns faster.</p>
+          <p>Rightful authority must be known. Not every loud voice has been assigned to govern your life. Parents carry a God given place at home. Pastors and church leaders watch over the flock. Teachers form minds in school, and lawful authority orders life in the nation. When a believer recognises the place of each one, honour becomes specific and practical.</p>
+          <div class="compare-table">
+            <section><p class="mini-label">Obedience</p><h4>What the hands do</h4><p>The instruction is carried out. The task can be seen, counted and confirmed by others.</p></section>
+            <section><p class="mini-label">Submission</p><h4>How the heart does it</h4><p>The attitude is willing and honouring. <i>Moyo umekubali kabla miguu haijaanza kutembea.</i></p></section>
+          </div>
+          <h3 class="blue-title">3.2 Sitting outside, standing inside</h3>
+          <p>A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.</p>
+          <p>Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.</p>
+          <p>Submission is not weakness. It takes strength to bring the heart under God when pride wants a public victory. It takes maturity to honour an imperfect leader while still loving truth. It takes faith to believe that God sees the hidden posture and rewards in His time.</p>
+          <aside class="pullquote"><p>Obedience is what you do. Submission is the attitude with which you do it, and God looks at the attitude.</p></aside>
+        </div>
+        <img class="wide-photo" src="assets/template/meeting-room.jpg" alt="A joyful group of people learning and talking together" />
+        <div class="prose">
+          <p>A submitted generation is not a dull generation. Joy remains. Fire remains. Song remains. The difference is that fire now burns in order, and zeal has learned to listen. <i>Moto ukiwa chini ya Mungu, huangaza bila kuchoma nyumba.</i></p>
+        </div>
+      </section>
 
+      <section class="divider" id="section-4">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>04</p><h2>Under Authority<br>Before In Authority</h2>
+      </section>
+      <section class="chapter content-shell">
+        <div class="prose">
+          <h3 class="blue-title">4.1 The centurion understood</h3>
+          <p class="dropcap">A Roman centurion sent word to Jesus concerning his servant. His faith astonished Jesus because the man understood how authority works. He lived under command and soldiers lived under his command. A word sent from his mouth moved because his own life stood in an ordered chain.</p>
+          <p>The principle is plain for every young believer. A person can only exercise authority to the measure in which that person is under authority. <i>Aliye chini hujua uzito wa neno, na aliye juu hujifunza kulituma kwa hekima.</i> How a son honours his parents and how a daughter receives correction today will speak loudly when responsibility comes tomorrow.</p>
           <div class="scripture-card">
-            <div class="scripture-ref">The definition to carry home</div>
-            <blockquote>Spiritual authority is authority <b>given by God</b> to serve, to protect, to teach, and to advance His Kingdom.</blockquote>
-            <p class="swahili-line">Mamlaka ya kiroho ni mamlaka iliyopewa na Mungu — kuhudumia, kulinda, kufundisha, na kuendeleza Ufalme Wake.</p>
+            <p class="mini-label">Matthew 8:9</p>
+            <blockquote>For I am a man under authority, having soldiers under me: and I say to this man, Go, and he goeth; and to another, Come, and he cometh.</blockquote>
+            <p><i>Neno la mtu aliye chini ya mamlaka hubeba mwelekeo, utulivu na nguvu.</i></p>
           </div>
-
-          <h3>You respond to authority</h3>
-          <p>Notice also: <b>authority is mostly exercised through words.</b> The officer raises a hand and speaks. A parent speaks. A teacher speaks. And heaven and hell both listen for one thing — <i>kwa mamlaka ya nani?</i> By whose authority are you doing what you are doing? Hold that question. We will meet it again in Acts 19, where even demons asked it.</p>
-        </div>
-      </section>
-
-      <!-- ================= CHAPTER 2 ================= -->
-      <section class="chapter chapter-dark" id="chapter-2" data-chapter="Chapter 2">
-        <div class="content-shell">
-          <header class="chapter-head">
-            <p class="chapter-number">Chapter <span>02</span></p>
-            <h2>The Genesis<br><i>of Authority</i></h2>
-            <p class="chapter-deck">Mwanzo wa mamlaka — God rules, then He delegates.</p>
-          </header>
-          <div class="prose">
-            <p class="dropcap">Authority did not begin with governments, churches, or parents. It began with God. <i>Mwanzo wa mamlaka ni Mungu Mwenyewe.</i> “The earth is the LORD’s, and everything in it” (Psalm 24:1). God rules — over creation, over nations, over Kenya. In Daniel we learn that the Most High rules the kingdoms of men and gives them to anyone He wills. He exalts, and He humbles.</p>
-
-            <div class="scripture-card light-card">
-              <div class="scripture-ref">Genesis 1:26–28 <small>Mwanzo 1:26–28</small></div>
-              <blockquote>God delegated the authority of creation to man: “Have dominion… fill the earth and subdue it.”</blockquote>
-              <p class="swahili-line">Mungu alikabidhi mwanadamu mamlaka juu ya uumbaji — “mtawale… mkaijaze nchi na kuitiisha.”</p>
-            </div>
-
-            <h3>Delegated authority · Mamlaka iliyokabidhiwa</h3>
-            <p>Delegation means <b>you are using power that belongs to someone else</b>. <i>Unatumia mamlaka ya mwingine.</i> It is not yours. And because it is not yours, if you misuse it, you are answerable to the Higher Authority who gave it. Every leader on earth — president, parent, pastor, prefect — is a delegated authority. <b>Hakuna anayeweza kuwa na mamlaka isipokuwa amepewa na Mungu.</b> No one can hold authority unless it has been given by God.</p>
-            <p>This is why a leader’s authority does not begin at the ballot box. Votes may position a person; heaven permits and appoints. Understanding this will spare you a thousand street arguments: as one who knows God, the Source of all authority, you will not waste your life fighting as though men were ultimate.</p>
-
-            <aside class="margin-note"><b>Kumbuka · Remember</b><p>The principles of God are Kingdom principles. He does not operate by democracy; in a Kingdom, the word of the King is final. <i>Neno la Mfalme ni la mwisho.</i></p></aside>
-
-            <h3>Why this matters to you</h3>
-            <p>Your parent may be difficult. Your teacher may be imperfect. Your leader may not be your favourite. But when you submit to the authority God has placed over you, <b>it is God you are ultimately honouring</b> — the One who gave that authority. And when you refuse submission, the resistance does not stop at the person. It climbs upward to the throne that authorised them.</p>
-          </div>
-        </div>
-      </section>
-
-      <figure class="full-bleed"><img src="assets/shepherd.jpg" alt="A shepherd leading his flock across green hills" /><figcaption>True authority leads like a shepherd — to serve, protect and guide. <span>Mamlaka ya kweli huongoza kama mchungaji.</span></figcaption></figure>
-
-      <!-- ================= CHAPTER 3 ================= -->
-      <section class="chapter content-shell" id="chapter-3" data-chapter="Chapter 3">
-        <header class="chapter-head">
-          <p class="chapter-number">Chapter <span>03</span></p>
-          <h2>Submission<br><i>From the Heart</i></h2>
-          <p class="chapter-deck">Kunyenyekea kutoka moyoni — willingly, not by force.</p>
-        </header>
-        <div class="prose">
-          <p class="dropcap">Submission is <strong>willingly placing yourself under rightful authority</strong>. <i>Kunyenyekea ni kujitia mwenyewe, kwa hiari, chini ya mamlaka inayofaa.</i> Haujalazimishwa — you have not been forced. It is by your own willing heart. And here is the sober side: every authority also carries the power to enforce. If you will not submit willingly, enforcement will come — and it is always more costly. <i>Usiponyenyekea kwa hiari, itakugharimu.</i></p>
-          <p>That is why you must know <b>rightful</b> authority. Not every loud voice is an authority over you; not every title is your covering. Learn who God has actually placed over you — in your home, in school, in church, at work — and submit there, from the heart.</p>
-
-          <div class="versus">
-            <section><p class="mini-label">Utii · Obedience</p><h3>What you do</h3><ul><li>The outward action</li><li>The instruction carried out</li><li>Visible to everyone</li><li>Measured by the task done</li></ul></section>
-            <div class="vs">NA</div>
-            <section><p class="mini-label">Kunyenyekea · Submission</p><h3>Your attitude in doing it</h3><ul><li>The inward posture</li><li>The heart behind the action</li><li>Seen first by God</li><li>Measured by the spirit it is done in</li></ul></section>
-          </div>
-
-          <p><strong>Obedience is what you do; submission is the attitude with which you do it.</strong> <i>Utii ni kile unachofanya; kunyenyekea ni mtazamo wa moyo unaofanya nacho.</i> God does not look mainly at the action — He looks at the heart with which it is done.</p>
-
-          <h3>“Ndani nimeketi, ndani nimesimama”</h3>
-          <p>A father and mother kept telling their small child, “Keti! Sit down!” Again and again: <i>Keti! Keti!</i> At last the child sat — and announced, “I may be sitting outside, but <b>inside, I am standing up!</b>” <i>Nimeketi nje, lakini ndani nimesimama!</i> The body obeyed. The heart rebelled. That is obedience without submission — and heaven records the standing heart, not the sitting body.</p>
-          <p>You can stand where you were told to stand, serve where you were told to serve, and still murmur inside: <i>“Mbona mimi? Why me? Why here?”</i> Friend, move the battle inward. God is after your heart. <b>Kunyenyekea sio udhaifu</b> — submission is not weakness. It takes more strength to bow a willing heart than to win an argument.</p>
-
-          <aside class="pullquote orange"><span>“</span><p>Obedience is what you do. Submission is your attitude in doing it. God looks at the attitude.</p></aside>
-        </div>
-      </section>
-
-      <!-- ================= CHAPTER 4 ================= -->
-      <section class="chapter content-shell" id="chapter-4" data-chapter="Chapter 4">
-        <header class="chapter-head split-head">
-          <p class="chapter-number">Chapter <span>04</span></p>
-          <h2>Under Authority<br><i>Before In Authority</i></h2>
-          <p class="chapter-deck">Lazima uwe chini ya mamlaka kabla hujapewa mamlaka.</p>
-        </header>
-        <div class="prose">
-          <p class="dropcap">A Roman centurion came to Jesus about his sick servant, and in a few sentences he revealed that he understood authority better than many in Israel. “For I myself am a man <b>under authority</b>,” he said, “with soldiers under me. I tell one, ‘Go,’ and he goes; and another, ‘Come,’ and he comes” (Matthew 8:9). Jesus marvelled. The man’s authority flowed from his submission: because he was under authority, his word carried authority.</p>
-
+          <h3 class="blue-title">4.2 Even darkness knows boundaries</h3>
+          <p>The sons of Sceva tried to use the name of Jesus as a formula. The evil spirit answered with a question that still exposes empty religion. Jesus was known, Paul was known, yet the men themselves were unknown in that realm. <i>Yesu anajulikana, Paulo anajulikana, lakini wewe umesimama chini ya nani?</i> Words without submission could not carry the weight of that battle.</p>
+          <p>Satan also met boundaries around Job. He could touch only what God permitted. Darkness understands limits even when believers ignore them. James therefore gives the order of victory. Submit to God first, resist the devil next, and the promise of fleeing follows. Resistance that flows from submission carries heaven behind it.</p>
           <div class="scripture-card">
-            <div class="scripture-ref">Matthew 8:5–13 <small>Mathayo 8:5–13</small></div>
-            <blockquote>“For I myself am a man under authority… I say to one, ‘Go,’ and he goes; to another, ‘Come,’ and he comes.”</blockquote>
-            <p class="swahili-line">“Maana mimi pia ni mtu aliye chini ya mamlaka… namwambia huyu, ‘Nenda,’ nae huenda.”</p>
+            <p class="mini-label">James 4:7</p>
+            <blockquote>Submit yourselves therefore to God. Resist the devil, and he will flee from you.</blockquote>
+            <p><i>Kunyenyekea hutangulia, upinzani hufuata, na adui hukimbia.</i></p>
           </div>
-
-          <p><strong>You can only exercise authority to the extent that you are under authority.</strong> <i>Unaweza kutumia mamlaka kwa kiwango kile kile ulichonyenyekea chini ya mamlaka.</i> You do not assume it. You do not grab it. How you behave under your parents will determine how much authority you can carry in life. The ladder up is climbed on your knees.</p>
-
-          <h3>Even the devil knows authority · Hata shetani anajua mamlaka</h3>
-          <p>In Acts 19, the sons of Sceva tried to copy Paul: “In the name of the Jesus whom Paul preaches, I command you to come out!” The evil spirit answered with the question of this book: “Jesus I know, and Paul I know about, <b>but who are you?</b>” <i>“Yesu namjua, na Paulo namjua, lakini ninyi ni nani?”</i> They had the right words and the religious formula — but no authority, because they were not under the authority they were invoking. They fled, wounded and naked.</p>
-          <p>Even Satan knows his limits. With Job, he could touch only what he was permitted to touch. The kingdom of darkness respects boundaries set by authority. That is why James 4:7 begins where it begins:</p>
-
-          <div class="scripture-card">
-            <div class="scripture-ref">James 4:7 <small>Yakobo 4:7</small></div>
-            <blockquote>“Submit yourselves, then, to God. Resist the devil, and he will flee from you.”</blockquote>
-            <p class="swahili-line">“Basi mtiini Mungu. Mpingeni Shetani, nae atawakimbia.” — Kunyenyekea kwanza, kisha pinga.</p>
-          </div>
-
-          <p>The order is the secret: <b>submit to God first — then resist the devil</b>, and the fleeing is promised. You cannot exert authority over demons unless you yourself are under authority. The throne of God rests on authority; if you resist authority, you are resisting the arrangement of God Himself. Lucifer became the devil by rebelling against that throne (Isaiah 14:12–15). Every time we rebel against rightful authority, we are taking lessons in his school — and graduating in the wrong kingdom.</p>
-          <p>And when God’s authority truly meets a man, it is costly to resist — and beautiful to yield. Saul, breathing threats against the Church, met a Higher Authority on the Damascus road and cried, “Lord, what will You have me to do?” (Acts 9:6). That question — spoken from the ground — is the sound of a heart coming under authority. It was Ananias, not even an apostle, who was sent to pray for him: God teaches His giants through delegated authority.</p>
+          <h3 class="blue-title">4.3 Jesus, the submitted Son</h3>
+          <p>Jesus gives the pattern its face. The Creator became subject to Mary and Joseph at Nazareth. He received baptism from John, though John confessed his own need. He listened to the Father and spoke what the Father taught. Even where He could have asserted His rights, He chose the path that fulfilled righteousness.</p>
+          <p>Philippians shows the end of that road. He humbled Himself and became obedient to death, and God highly exalted Him. <i>Kabla ya kuinuliwa kulikuwa na kuinama, na kabla ya jina kupewa sifa kulikuwa na moyo uliokubali.</i> Submission is the pathway to exaltation, and the exaltation remains in the hand of God.</p>
+        </div>
+        <div class="quote-list">
+          <section><img src="assets/template/portrait-man.jpg" alt="Portrait of a smiling man"><div><p>He that can submit to authority can be given authority.</p><b>From the camp message</b></div></section>
+          <section><img src="assets/template/woman-desk.jpg" alt="A woman seated at a desk with a laptop"><div><p><i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i></p><b>From the camp message</b></div></section>
         </div>
       </section>
 
-      <figure class="full-bleed"><img src="assets/gate-door.jpg" alt="Light streaming through an open arched doorway" /><figcaption>The gate opens to the one who first submits at the gate. <span>Lango hufunguka kwa anayenyenyekea kwanza.</span></figcaption></figure>
-
-      <!-- ================= CHAPTER 5 ================= -->
-      <section class="chapter chapter-dark" id="chapter-5" data-chapter="Chapter 5">
-        <div class="content-shell">
-          <header class="chapter-head">
-            <p class="chapter-number">Chapter <span>05</span></p>
-            <h2>Jesus,<br><i>the Submitted Son</i></h2>
-            <p class="chapter-deck">Yesu, Mwana aliyenyenyekea — the Creator under authority.</p>
-          </header>
-          <div class="prose">
-            <p class="dropcap">If submission were weakness, Jesus would never have submitted. Yet the classic picture of submission is Jesus Himself — God the Creator, subject to His own creation. After being found in the temple, the boy Jesus “went down to Nazareth with them and was <b>subject unto them</b>” (Luke 2:51) — subject to Mary and Joseph, a carpenter and his wife, though all heaven was His.</p>
-            <p>At the Jordan, John tried to prevent Him: “I need to be baptized by You!” But Jesus answered, “Let it be so now, to fulfil all righteousness.” The Greater submitted to the lesser’s office — because John held a delegated, God-given assignment in that hour. Later, at Cana, He would say to His mother, “My hour has not yet come” — moving not by pressure, but by the Father’s timing and the pattern of the Kingdom.</p>
-
-            <div class="scripture-card light-card">
-              <div class="scripture-ref">John 5:19 · John 8:28–29 <small>Yohana 5:19; 8:28–29</small></div>
-              <blockquote>“The Son can do nothing by Himself; He can do only what He sees His Father doing… I do nothing on My own but speak just what the Father has taught Me.”</blockquote>
-              <p class="swahili-line">“Mwana hawezi kufanya neno kwa nafsi yake, ila lile analoona Baba analofanya.”</p>
-            </div>
-
-            <p>Though He had power to do many things, He subjected Himself to do only what the Father wanted. Even on the matter of the temple tax, He said, “Lest we offend them…” and paid (Matthew 17:27) — submission honouring authority where no sin was involved. Then Philippians 2 completes the pattern:</p>
-
-            <div class="scripture-card light-card">
-              <div class="scripture-ref">Philippians 2:5–11 <small>Wafilipi 2:5–11</small></div>
-              <blockquote>He humbled Himself, becoming obedient unto death — even death on a cross. <b>Therefore</b> God highly exalted Him and gave Him the name above every name.</blockquote>
-              <p class="swahili-line">Alijinyenyekeza, akawa mtii hata kufa — ndio maana Mungu alimwadhimisha sana, akampa jina lipitalo kila jina.</p>
-            </div>
-
-            <p>Mark that word <b>therefore</b> — <i>ndio maana</i>. Exaltation was not separate from submission; it was because of it. <strong>Submission is the pathway to exaltation.</strong> <i>Kunyenyekea ni njia ya kuinuliwa.</i> Humble yourself under the mighty hand of God, and in His time — <i>kwa wakati Wake</i> — He will lift you up.</p>
-          </div>
-        </div>
+      <section class="divider" id="section-5">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>05</p><h2>Those Who Submitted<br>and Rose</h2>
       </section>
-
-      <!-- ================= CHAPTER 6 ================= -->
-      <section class="chapter content-shell" id="chapter-6" data-chapter="Chapter 6">
-        <header class="chapter-head">
-          <p class="chapter-number">Chapter <span>06</span></p>
-          <h2>Those Who Submitted<br><i>— and Rose</i></h2>
-          <p class="chapter-deck">Walionyenyekea, wakainuliwa — the pattern in living lives.</p>
-        </header>
+      <section class="chapter content-shell">
         <div class="prose">
-          <p class="dropcap">Scripture is a gallery of the submitted who rose. Walk slowly past each portrait.</p>
-
-          <div class="portraits">
-            <section><span>01</span><h3>Samuel under Eli</h3><p>Eli was, by then, a compromised and backslidden priest. Yet God had placed him there — and it was that same Eli who taught the boy Samuel how to answer when God called: “Speak, LORD, for Your servant is listening.” God still teaches His Samuels through imperfect Elis. <i>Hata mamlaka iliyodhoofika, Mungu anaweza kuitumia kukufundisha.</i></p></section>
-            <section><span>02</span><h3>Joseph, submitted everywhere</h3><p>Joseph submitted to his father, then served faithfully under Potiphar, then endured prison under authority he had not chosen. Every floor he served on became a step. In the end he was exalted above them all — second only to Pharaoh. <i>Alinyenyekea kila mahali, akainuliwa juu ya wote.</i></p></section>
-            <section><span>03</span><h3>Ruth under Naomi</h3><p>Naomi was not a priest — only a mother-in-law, bitter and empty. Ruth submitted to her anyway: “Where you go, I will go.” That submission opened doors no strategy could: a field, a redeemer, a marriage, and a place in the lineage of Jesus. <i>Ikamfungulia milango</i> — it opened doors for her.</p></section>
-            <section><span>04</span><h3>David under Saul</h3><p>Saul was tormented by an evil spirit and hunted David’s life. David had both the power and the opportunity to kill him — twice. He refused: he would not touch the LORD’s anointed. He submitted to the anointing on Saul even while Saul raged, and God Himself sorted the throne. <i>Aliheshimu upako, Mungu akashughulikia kiti.</i></p></section>
+          <h3 class="blue-title">5.1 Portraits of the submitted</h3>
+          <p class="dropcap">Samuel learned the voice of God under Eli. Eli carried deep failure in his own house and priesthood, yet God still used the old priest to teach the boy how to answer. <i>Nena Bwana, maana mtumishi wako anasikia.</i> The sentence was learned under a flawed authority, and a prophet was formed.</p>
+          <p>Joseph submitted to his father, served Potiphar with excellence and remained faithful in prison. Each place looked lower than the dream, yet each place became a stair. Ruth followed Naomi, an empty and grieving mother in law, and found doors opening in a foreign land. David refused to kill Saul, though Saul hunted him and though opportunity stood close. David honoured the anointing on Saul and waited for God to settle the throne.</p>
+          <div class="number-grid compact">
+            <section><span>01</span><i></i><p><b>Samuel</b><br>Learned to hear God while serving under Eli.</p></section>
+            <section><span>02</span><i></i><p><b>Joseph</b><br>Served faithfully in a house, in a prison and then in a palace.</p></section>
+            <section><span>03</span><i></i><p><b>Ruth</b><br>Followed Naomi and entered a story larger than her pain.</p></section>
+            <section><span>04</span><i></i><p><b>David</b><br>Honoured the anointing on Saul and trusted God with the outcome.</p></section>
           </div>
-
-          <p>Four lives, one pattern: <b>the submitted are the exalted</b>. Not always quickly. Not always comfortably. But the hand of God lifts the bowed head. <i>Mkono wa Mungu huinua kichwa kilichoinama.</i></p>
+          <h3 class="blue-title">5.2 When rebellion found a voice</h3>
+          <p>Rebellion rarely introduces itself honestly. In Eden it came as a suggestion. With Miriam and Aaron it came through facts about Moses marriage, yet the issue before God was their handling of His appointed servant. With Korah it sounded spiritual and democratic, as if every voice carried the same placement. The earth opened under that company, and Scripture leaves the warning without decoration.</p>
+          <p><i>Ukweli unaosemwa kwa roho ya uasi bado unaweza kuumiza, kwa sababu mdomo umesema lakini moyo umekataa utaratibu wa Mungu.</i> A believer must learn to ask more than whether a sentence is factual. The deeper question concerns the spirit carrying the sentence and the authority touched by the sentence.</p>
+          <p>Lucifer fell through rebellion, and his kingdom still runs on that one fuel. Every act of rebellion gives that old school another student. Every act of submission gives heaven another witness. <i>Chagua shule ya ufalme wa nuru, na ukatae kiburi kinachojificha ndani ya sauti ya kawaida.</i></p>
         </div>
+        <img class="wide-photo" src="assets/template/students-writing.jpg" alt="Young people writing at a table" />
       </section>
 
-      <figure class="full-bleed"><img src="assets/path-up.jpg" alt="A young traveller looking over a mountain valley at dawn" /><figcaption>The way up is walked humbly, one submitted step at a time. <span>Njia ya kuinuka hutembea kwa unyenyekevu.</span></figcaption></figure>
-
-      <!-- ================= CHAPTER 7 ================= -->
-      <section class="chapter content-shell" id="chapter-7" data-chapter="Chapter 7">
-        <header class="chapter-head split-head">
-          <p class="chapter-number">Chapter <span>07</span></p>
-          <h2>When Rebellion<br><i>Spoke</i></h2>
-          <p class="chapter-deck">Wakati uasi uliposema — true words can still be rebellious.</p>
-        </header>
+      <section class="divider" id="section-6">
+        <div class="ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p>06</p><h2>Recognise, Honour<br>and Carry</h2>
+      </section>
+      <section class="chapter content-shell">
         <div class="prose">
-          <p class="dropcap">Rebellion rarely announces itself as rebellion. It comes dressed as a “fact”, a “concern”, even a “right”. <i>Uasi huja umevaa kama “ukweli”.</i> Watch its voice in Scripture.</p>
-          <p><strong>In Eden</strong>, Adam and Eve stepped outside the one boundary God had set — the first classroom of rebellion, and humanity is still repeating the course.</p>
-          <p><strong>Miriam and Aaron</strong> spoke against their younger brother Moses: “Has the LORD spoken only through Moses?” Much of what they said contained facts — Moses had married a Cushite woman. But they were not merely stating facts; they were <b>touching an authority</b> God had placed. God Himself came down to defend His arrangement. <i>Kilichosemwa kilikuwa na ukweli, lakini walikuwa wanashughulika na mamlaka.</i></p>
-          <p><strong>Korah’s company</strong> went further: “God also speaks through us!” And the only time in Scripture where the earth opened, swallowed rebels alive, and closed over them, was when Israel rose against the authority of Moses (Numbers 16). Heaven takes rebellion seriously — because rebellion is the operating system of Satan’s kingdom. <i>Ufalme wa Shetani unaendeshwa na jambo moja: uasi.</i> When you rebel against God-given authority, you are enrolling in that school — and it graduates devils.</p>
+          <h3 class="blue-title">6.1 Bringing the teaching home</h3>
+          <p class="dropcap">Now the message must leave the camp ground and enter ordinary life. Recognition comes first. Look at home and name the authority God has placed there. Look at church and honour those who watch over your soul. Look at school and work and receive formation without contempt. Look at the nation and pray for those who govern.</p>
+          <p>The camp itself gave a living picture. Singers had been leading with joy, yet when the one coordinating the meeting stood, room was made. The praise leader carried delegated responsibility, the coordinator carried a wider responsibility and above every human order stood God. <i>Utaratibu ukiheshimiwa, huduma hupata pumzi na kila mtu hujua mahali pake.</i></p>
+          <h3 class="blue-title">6.2 The Daniel way</h3>
+          <p>Only God receives unlimited obedience. A sinful instruction must never be carried simply because it came through a human office. Daniel shows the posture of heaven. He purposed in his heart, approached the officer with respect and offered another path. The apostles refused to stop preaching, yet they did so without insult and without rebellion. Joseph ran from Potiphar’s wife because the request stood outside the word of God.</p>
+          <p>A believer may decline what God has forbidden. The decline must carry honour, clarity and courage. <i>Kukataa dhambi hakuhitaji dharau, na heshima haimaanishi kukubali kila amri.</i> The spirit of the refusal reveals the kingdom ruling the heart.</p>
+          <h3 class="blue-title">6.3 Carrying authority with humility</h3>
+          <p>Your turn to lead will come in a classroom, a choir, a family, a business, a church or a nation. Carry authority as Jesus carried it. Serve people, protect the vulnerable, teach truth and advance the Kingdom. Remember that delegated authority remains borrowed. The one who remembers the Giver stays tender. The one who forgets becomes harsh.</p>
+          <p>Authority is often exercised through words. Speak life. Give clear direction. Correct without crushing. <i>Maneno ya kiongozi aliye chini ya Mungu hujenga, huongoza na huponya.</i> A generation under authority will speak and see movement, because heaven recognises the order behind the voice.</p>
+        </div>
 
-          <div class="warning-box">
-            <p class="mini-label">Jihadhari · Watch for this voice</p>
-            <h3>Rebellion often sounds reasonable</h3>
-            <ol>
-              <li><b>“But what I said is true!”</b><span>Truth spoken against God’s arrangement can still be rebellion. Ask: am I honouring authority while I speak?</span></li>
-              <li><b>“God also told me…”</b><span>Private “revelation” used to escape rightful authority is an old Korah road.</span></li>
-              <li><b>“Haki yetu! Our rights!”</b><span>Rights-talk that refuses every yoke will soon refuse God’s yoke too.</span></li>
-              <li><b>Sitting outside, standing inside</b><span>Compliance with a murmuring heart — the child on the chair, standing within.</span></li>
-            </ol>
+        <div class="field-guide">
+          <p class="section-label">Seven days of walking it out</p>
+          <h3 class="blue-title">The Youth Aflame Field Guide</h3>
+          <div class="days">
+            <section><span><i>Siku</i> 1</span><div><b>Romans 13</b><p>Write the names of the authorities God has placed over you and thank God for covering and correction.</p></div></section>
+            <section><span><i>Siku</i> 2</span><div><b>Luke 2</b><p>Notice where the body sits while the heart stands. Confess that place and ask God for a willing heart.</p></div></section>
+            <section><span><i>Siku</i> 3</span><div><b>Matthew 8</b><p>Honour one authority figure through prompt obedience and a sincere word of gratitude.</p></div></section>
+            <section><span><i>Siku</i> 4</span><div><b>James 4</b><p>Submit afresh to God in prayer, then resist the habit or temptation that has been resisting you.</p></div></section>
+            <section><span><i>Siku</i> 5</span><div><b>Daniel 1</b><p>Prepare the Daniel way for any line that must not be crossed. Let the refusal stay respectful and clear.</p></div></section>
+            <section><span><i>Siku</i> 6</span><div><b>Philippians 2</b><p>Serve under another person vision and choose one hidden task that receives no applause.</p></div></section>
+            <section><span><i>Siku</i> 7</span><div><b>Psalm 24</b><p>Read the declaration aloud and take your post like a watchman at the gate.</p></div></section>
+          </div>
+          <div class="declaration">
+            <p class="mini-label">The declaration</p>
+            <h4>A watchman takes his post</h4>
+            <p><b>01.</b> <i>Niko chini ya mamlaka.</i> My heart recognises what God has placed over me, and my submission will be willing.</p>
+            <p><b>02.</b> <i>Nitakataa dhambi bila kuasi.</i> God alone receives my unlimited obedience, and honour will guard my refusal.</p>
+            <p><b>03.</b> <i>Nitabeba mamlaka kwa unyenyekevu.</i> Whatever God entrusts to me will serve people and glorify Him.</p>
+          </div>
+          <div class="practice-page">
+            <p class="mini-label">My authority map</p>
+            <label>Authorities God has placed over me, and how I will honour each one<span></span><span></span></label>
+            <label>Where my heart is still standing inside, and my prayer about it<span></span><span></span></label>
+            <label>Authority God is preparing me for, and the submission required now<span></span><span></span></label>
           </div>
         </div>
       </section>
 
-      <!-- ================= CHAPTER 8 ================= -->
-      <section class="chapter content-shell" id="chapter-8" data-chapter="Chapter 8">
-        <header class="chapter-head">
-          <p class="chapter-number">Chapter <span>08</span></p>
-          <h2>Recognise, Honour,<br><i>Carry</i></h2>
-          <p class="chapter-deck">Tambua · Heshimu · Beba kwa unyenyekevu — putting it into practice.</p>
-        </header>
-        <div class="prose">
-          <p class="dropcap">Now bring the teaching home. Three movements: recognise the authorities God has placed over you, submit to them from the heart, and — when your turn comes — use authority with humility.</p>
-
-          <h3>1 · Tambua — Recognise rightful authority</h3>
-          <div class="authority-map">
-            <section><b>Nyumbani · Home</b><p>Parents — given a God-backed charge over you; the rod and the blessing both in their hands by His design.</p></section>
-            <section><b>Kanisani · Church</b><p>Pastors and leaders who watch over your soul — submit within the order God has set in His house.</p></section>
-            <section><b>Shuleni / Kazini · School &amp; Work</b><p>Teachers, prefects, employers — offices God uses to form discipline, excellence and character.</p></section>
-            <section><b>Taifani · Nation</b><p>Governing authorities — God permits and appoints; honour the office, pray for the person.</p></section>
-          </div>
-          <p>In the camp itself we saw it live: singers stepped back when the coordinator of the meeting stood — because the one who had permitted their ministry had arrived. The praise leader held delegated authority; the meeting’s coordinator stood above that delegation; and he, in turn, stood under another. <i>Ni mamlaka juu ya mamlaka, mpaka kwa Mungu.</i> Authority upon authority, all the way up to God. That chain is not bondage — it is covering.</p>
-
-          <h3>2 · Heshimu — Submit from the heart, even when it is hard</h3>
-          <p>Your authority figure may be flawed. Samuel’s Eli was. David’s Saul was worse. Submission is not approval of everything a leader is; it is honour for the placement of God. When you submit to them, you are submitting to the God who gave them that authority.</p>
-
-          <aside class="pullquote"><span>“</span><p>Only God receives unlimited obedience.</p></aside>
-
-          <p>Here is the one boundary, and it matters. <b>Only God receives unlimited obedience.</b> If you are given a sinful order — an order outside the authority of God’s Word — you may decline. But decline like Daniel, not like Korah. Daniel “purposed in his heart” not to defile himself, then went to the authority, explained himself respectfully, and offered an alternative (Daniel 1). The apostles declined to stop preaching — “We must obey God rather than men” — yet without rebellion, without insult, accepting the cost. Joseph faced the same line with Potiphar’s wife: what she asked lay outside God’s authority, so he refused — and ran.</p>
-          <p><strong>You are allowed to decline, but not to rebel.</strong> <i>Unaruhusiwa kukataa, lakini huruhusiwi kuasi.</i> You can still decline while honouring the authority. The spirit you decline in reveals whose kingdom you belong to.</p>
-
-          <h3>3 · Beba — Use authority with humility</h3>
-          <p>One day authority will be placed in your hands — over a class, a choir, a family, a ministry, a nation. Carry it as it was carried over you by Jesus: to serve, protect, teach and advance the Kingdom — never to feed the flesh. Remember it is delegated: it belongs to Another, and you will answer for it. The authority that remembers it is borrowed stays humble; the authority that forgets becomes a tyrant.</p>
-          <p>And exercise it as heaven does — largely <b>through words</b>. Speak life. Give clear direction. Then, like the centurion’s soldiers, watch a generation move — not because you shouted, but because you were under authority when you spoke.</p>
-        </div>
-      </section>
-
-      <figure class="full-bleed"><img src="assets/bible-study.jpg" alt="An open Bible beside a morning cup" /><figcaption>Authority begins at the open Word, every morning. <span>Mamlaka huanza kwenye Neno lililofunguliwa.</span></figcaption></figure>
-
-      <!-- ================= FIELD GUIDE ================= -->
-      <section class="chapter field-guide" id="field-guide" data-chapter="Field Guide">
-        <div class="content-shell">
-          <header class="chapter-head">
-            <p class="chapter-number">Chapter <span>09</span></p>
-            <h2>The Youth Aflame<br><i>Field Guide</i></h2>
-            <p class="chapter-deck">Siku saba za kutembea ndani yake — seven days of walking it out.</p>
-          </header>
-          <div class="prose">
-            <p class="lead">Do not let this message end at Litein. Carry it for seven days. Each day: one Scripture, one heart-check, one act of submission.</p>
-
-            <div class="steps">
-              <section><span>Siku 1</span><div><h3>Map the chain · Tambua mnyororo</h3><p>Read Romans 13:1–7. Write down every rightful authority over you — home, church, school/work, nation. Thank God for the covering, by name.</p></div></section>
-              <section><span>Siku 2</span><div><h3>Check the inside stance · Angalia ndani</h3><p>Read Luke 2:41–52. Where are you sitting outside but standing inside? Confess the standing heart; ask God for a willing one.</p></div></section>
-              <section><span>Siku 3</span><div><h3>Honour one authority · Heshimu mmoja</h3><p>Read Matthew 8:5–13. Deliberately honour one authority figure today — a word of thanks, prompt obedience, no murmuring.</p></div></section>
-              <section><span>Siku 4</span><div><h3>Submit before you resist · Nyenyekea kwanza</h3><p>Meditate on James 4:7 in its order. Submit yourself afresh to God in prayer — then resist every temptation that has been resisting you.</p></div></section>
-              <section><span>Siku 5</span><div><h3>The Daniel way · Njia ya Danieli</h3><p>Read Daniel 1. Is there a line you must decline? Plan how to decline respectfully, with an alternative — decline without rebelling.</p></div></section>
-              <section><span>Siku 6</span><div><h3>Serve under someone · Hudumu chini ya mtu</h3><p>Read Philippians 2:5–11. Volunteer for one unseen task under someone else’s leadership. Let somebody else’s vision go first.</p></div></section>
-              <section><span>Siku 7</span><div><h3>Speak the declaration · Sema tamko</h3><p>Read Psalm 24 and Numbers 16 as warning and worship. Then speak the Youth Aflame declaration below — out loud, like a watchman taking his post.</p></div></section>
-            </div>
-
-            <div class="filter-card">
-              <p class="mini-label">Tamko · The declaration</p>
-              <h3>A watchman takes his post</h3>
-              <ol>
-                <li><span>01</span><div><b>“I am under authority.”</b><p><i>Niko chini ya mamlaka.</i> I recognise what God has placed over me, and I submit from the heart — not by force.</p></div></li>
-                <li><span>02</span><div><b>“I will decline sin, not rebel against authority.”</b><p><i>Nitakataa dhambi, sitaasi mamlaka.</i> Only God receives my unlimited obedience.</p></div></li>
-                <li><span>03</span><div><b>“I will carry authority with humility.”</b><p><i>Nitabeba mamlaka kwa unyenyekevu.</i> What is given to me belongs to God; I will answer for it with joy.</p></div></li>
-              </ol>
-            </div>
-
-            <div class="practice-page">
-              <p class="mini-label">Ukurasa wa mazoezi · Practice page</p>
-              <h3>My authority map</h3>
-              <label>Authorities God has placed over me — and how I will honour each one<span></span><span></span></label>
-              <label>Where my heart is “standing inside” — and my prayer about it<span></span><span></span></label>
-              <label>Authority God is preparing me for — and the submission it requires now<span></span><span></span></label>
-            </div>
-
-            <h3>Maneno muhimu · Key words to carry</h3>
-            <div class="glossary">
-              <p><b>Mamlaka</b> — authority: the God-given right to lead, decide or act</p>
-              <p><b>Uwezo</b> — power: the ability to do something (not the same as permission!)</p>
-              <p><b>Mamlaka iliyokabidhiwa</b> — delegated authority: power belonging to Another</p>
-              <p><b>Kunyenyekea</b> — submission: willingly placing yourself under rightful authority</p>
-              <p><b>Utii</b> — obedience: the outward act; submission is its inward attitude</p>
-              <p><b>Mlinzi wa lango</b> — the watchman at the gate</p>
-              <p><b>Uasi</b> — rebellion: Satan’s operating system — refuse enrolment</p>
-              <p><b>Kuinuliwa</b> — to be exalted/lifted: God’s response to the submitted</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= CLOSING ================= -->
       <section class="closing content-shell">
-        <p class="section-label">A word before you go · Neno la mwisho</p>
-        <h2>Take your post<br><i>at the gate.</i></h2>
-        <p>Generation being rescued: the gate is not a place of shame. It is where watchmen are made. Submit at the gate — and in God’s time, He will trust you with the keys of the city.</p>
-        <p><i>Nyenyekea langoni — na kwa wakati wa Mungu, atakukabidhi funguo za mji.</i></p>
-
+        <p class="section-label">Closing</p>
+        <h2>Take your post<br>at the gate</h2>
+        <p>Generation being rescued, the gate is not a place of shame. The gate is where watchmen are made. Submit at the gate, and in God’s time He will trust you with the keys of the city.</p>
+        <p><i>Simama langoni kwa moyo ulionyenyekea. Bwana akikuinua, inuka ukiwa bado na moyo wa mtumishi.</i></p>
         <div class="prayer">
-          <span>Maombi · A prayer of submission</span>
-          <p>“Lord, I come under Your authority. <i>Bwana, naja chini ya mamlaka Yako.</i> Teach my heart to submit willingly — sitting outside and sitting inside. Where I have rebelled, forgive me. Where You have placed authority over me, give me grace to honour it. And in Your time, lift me — that I may carry authority with humility, and be an answer in my generation. <i>Niinue kwa wakati Wako, niwe jibu kwa kizazi changu.</i> In Jesus’ name, Amen.”</p>
+          <span>A prayer of submission</span>
+          <p>Lord, I come under Your authority. Teach my heart to submit willingly, in public and in secret. Forgive every place of rebellion and give me grace to honour the authority You have placed over me. In Your time, lift me to carry authority with humility and to become an answer in my generation. <i>Bwana Yesu, niweke chini yako, nifundishe njia yako na unitume kwa moyo ulio safi.</i> In Jesus name, Amen.</p>
         </div>
-
-        <figure class="closing-figure"><img src="assets/open-door.jpg" alt="A doorway opening into sunlight" /></figure>
+        <img src="assets/template/hands-together.jpg" alt="Hands joined together over a table" />
       </section>
     </article>
   </main>
@@ -428,23 +302,15 @@
   <footer>
     <span class="footer-mark" aria-hidden="true">YA</span>
     <p><b>CHRISCO YOUTH AFLAME</b><br><span>Under CHRISCO Fellowship of Churches Worldwide</span></p>
-    <p><b>UNDER AUTHORITY, IN AUTHORITY</b><br><span>Pastor Joel Karanja · Preached at CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County · 1 December 2026</span></p>
-    <p class="copyright">© <span id="year"></span> CHRISCO Youth Aflame<br>Share freely for ministry · Sambaza bure kwa huduma</p>
+    <p><b>UNDER AUTHORITY, IN AUTHORITY</b><br><span>Pastor Joel Karanja. CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County. 1 December 2026</span></p>
+    <p class="copyright">© <span id="year"></span> CHRISCO Youth Aflame<br>Share freely for ministry</p>
   </footer>
 
   <div class="credits content-shell">
-    <h3>About this book · Kuhusu kitabu hiki</h3>
-    <p>This book was prayerfully developed from Pastor Joel Karanja’s sermon notes and the YouTube transcript of the message <i>“Understanding Spiritual Authority and Submission”</i>, preached at CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County. It has been edited into book form for the youth who heard it — and for every flame carrier who will read it. Scripture quotations are short quotations/paraphrases for teaching; please read each passage in full in your own Bible (English and Biblia Takatifu).</p>
-    <h3>Photo credits · Shukrani za picha (free images)</h3>
-    <ul>
-      <li>Cover &amp; worship congregation — Pexels (free to use): pexels.com/photo/people-raising-hands-2019333</li>
-      <li>Kericho tea farming — Wikimedia Commons, “Tea farming in Kericho 10.JPG” (free licence)</li>
-      <li>Shepherd and flock — StockCake (free image library)</li>
-      <li>Praying hands on an open Bible — Pexels (free to use): pexels.com/photo/woman-praying-in-the-dark-12914661</li>
-      <li>Open Bible and coffee — Pexels (free to use): pexels.com/photo/cup-of-coffee-and-open-book-7987073</li>
-      <li>Arched doorway of light · doorway to sunlight · mountain traveller · worship with raised hand — Pexels (free to use): pexels.com</li>
-    </ul>
-    <p>All photographs are used as free images from the internet with appreciation to their creators. No photograph in this book is claimed as original photography of the camp.</p>
+    <h3>About this book</h3>
+    <p>This book was prayerfully developed from Pastor Joel Karanja’s sermon notes and the spoken camp message on understanding spiritual authority and submission. The message was preached at CHRISCO NYABOKEKI Youth Camp at Litein Senior School in Kericho County. Scripture quotations are short quotations for teaching. Please read every passage in full in your own Bible.</p>
+    <h3>Design and picture notes</h3>
+    <p>The layout, colours, ribbons, tables and photographs in this edition replicate the supplied design file named <i>topic nice.pdf</i> from the repository. The photographs are design pictures carried from that supplied file and are not presented as photographs of the camp. The earlier edition photographs remain in the project assets for reference.</p>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
