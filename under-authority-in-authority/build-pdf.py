@@ -99,12 +99,23 @@ class Book:
                 c.setStrokeColor(col); c.setLineWidth(lw); c.circle(cx, cy, r, stroke=1, fill=0)
         c.restoreState()
 
-    def img_cover(self, path, x, y, w, h):
+    def img_cover(self, path, x, y, w, h, r=10):
+        """Every photograph uses this one edge: a clean rectangle with small
+        rounded corners. No fades, waves, leaf, oval or pill crops, and no
+        sharp square corners. The photograph itself is never warped."""
         c = self.c
         im = PILImage.open(path); iw, ih = im.size
         scale = max(w / iw, h / ih); dw, dh = iw * scale, ih * scale
+        K = 0.5523
+        pp = c.beginPath()
+        pp.moveTo(x + r, y)
+        pp.lineTo(x + w - r, y); pp.curveTo(x + w - r + K * r, y, x + w, y + r - K * r, x + w, y + r)
+        pp.lineTo(x + w, y + h - r); pp.curveTo(x + w, y + h - r + K * r, x + w - r + K * r, y + h, x + w - r, y + h)
+        pp.lineTo(x + r, y + h); pp.curveTo(x + r - K * r, y + h, x, y + h - r + K * r, x, y + h - r)
+        pp.lineTo(x, y + r); pp.curveTo(x, y + r - K * r, x + r - K * r, y, x + r, y)
+        pp.close()
         c.saveState()
-        p = c.beginPath(); p.rect(x, y, w, h); c.clipPath(p, stroke=0, fill=0)
+        c.clipPath(pp, stroke=0, fill=0)
         c.drawImage(path, x + (w - dw) / 2, y + (h - dh) / 2, width=dw, height=dh, mask="auto")
         c.restoreState()
 
@@ -261,7 +272,7 @@ class Book:
 
     def heart_check(self, y_top, title, text, h=88):
         c = self.c
-        self._fill_shape(MX, y_top - h, CW, h, "leaf", SOFT, r=22)
+        c.setFillColor(SOFT); c.roundRect(MX, y_top - h, CW, h, 10, stroke=0, fill=1)
         c.setFillColor(CYAN); c.rect(MX + 14, y_top - h + 14, 4, h - 28, stroke=0, fill=1)
         self.para('<font color="#2e3bd8"><b>FROM THE MESSAGE</b></font>', "label", MX + 30, y_top - 18, CW - 60)
         yy = self.para(f"<b>{title}</b>", "body9", MX + 30, y_top - 32, CW - 60)
@@ -270,7 +281,7 @@ class Book:
 
     def blue_strip(self, y_top, title, text, h=84):
         c = self.c
-        self._fill_shape(MX, y_top - h, CW, h, "leaf", BLUE, r=22)
+        c.setFillColor(BLUE); c.roundRect(MX, y_top - h, CW, h, 10, stroke=0, fill=1)
         self.para(f'<font color="#9ee7ff"><b>{title}</b></font>', "labelw", MX + 22, y_top - 20, CW - 44)
         self.para(f'<font color="white">{text}</font>', "white", MX + 22, y_top - 36, CW - 44)
         return y_top - h - 14
@@ -346,7 +357,7 @@ class Book:
     def scripture(self, ref, text, flow, y):
         c = self.c
         box_h = 116
-        self._fill_shape(MX, y - box_h, CW, box_h, "leaf", BLUE, r=26)
+        c.setFillColor(BLUE); c.roundRect(MX, y - box_h, CW, box_h, 10, stroke=0, fill=1)
         c.setFillColor(TEAL)
         try: c.setFillAlpha(0.30)
         except Exception: pass
@@ -371,7 +382,7 @@ class Book:
         c.setFillColor(TEAL); c.rect(MX, y - 78, 4, 32, stroke=0, fill=1)
         self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture", MX + 18, y - 44, CW - 150)
         c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
-        self.img_fade(IMG("relevant", "worship-congregation.jpg"), 0, 118, W, 268, fade_top=64, fade_bottom=56, bg="pagegrad")
+        self.img_cover(IMG("relevant", "worship-congregation.jpg"), MX, 168, CW, 218)
         c.setFillColor(white); c.setFont("Mont-Bold", 16)
         c.drawString(MX, 98, "Pastor Joel Karanja")
         self.rule_gradient(MX, 88, 130)
@@ -408,14 +419,14 @@ class Book:
         # curved photo strip and camp ground panel fill the lower page
         self.img_cover(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128)
         c.setFillColor(SOFT); c.roundRect(MX, 108, CW, 158, 16, stroke=0, fill=1)
-        self.para('<font color="#2e3bd8"><b>FROM THE CAMP GROUND</b></font>', "label", MX + 22, 246, CW - 44)
+        self.para('<font color="#2e3bd8"><b>ABOUT THIS MESSAGE</b></font>', "label", MX + 22, 246, CW - 44)
         camp = [("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Message by", "Pastor Joel Karanja, CHRISCO Youth Aflame")]
         colw3 = (CW - 44 - 24) / 3
         for i, (t, b) in enumerate(camp):
             x = MX + 22 + i * (colw3 + 12)
             self.para(f"<b>{t}</b>", "body9", x, 224, colw3)
             self.para(b, "body9", x, 206, colw3)
-        self.para("God is rescuing a generation who in their time will be answers. This book carries that camp word into homes, schools, churches and the nation.", "body9", MX + 22, 168, CW - 44)
+        self.para("God is rescuing a generation who in their time will be answers.", "body9", MX + 22, 168, CW - 44)
         c.setFillColor(MUTED); c.setFont("Mont", 6.4)
         c.drawCentredString(W / 2, 33, "CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County")
         c.setFillColor(MUTED); c.setFont("Mont-Bold", 6.4)
@@ -460,10 +471,10 @@ class Book:
         c.drawCentredString(W / 2, 52, "Pastor Joel Karanja, CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County")
 
         # 5 divider 01
-        self.divider("01", "A Generation<br/>Being Rescued", "The story begins at camp in Kericho, where God spoke of a rescued generation that would become answers in its time.")
+        self.divider("01", "A Generation<br/>Being Rescued", "God is rescuing a generation who in their time will be answers.")
         # 6 section 1
         self.new_page()
-        self.img_cover(IMG("relevant", "Kericho-tea.jpg"), MX, H - 250, CW, 190)
+        self.img_cover(IMG("relevant", "Jerusalem-gate.jpg"), MX, H - 250, CW, 190)
         y = H - 268
         y = self.para("1.1 The gate and the watchman", "h_sec", MX, y, CW)
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y - 6, CW)
@@ -552,7 +563,7 @@ class Book:
         colw = (CW - 14) / 2
         for i, (t, b) in enumerate(cards):
             x = MX + (i % 2) * (colw + 14); top = y - (i // 2) * 104
-            self._fill_shape(x, top - 92, colw, 92, "leaf", SOFT, r=20)
+            c.setFillColor(SOFT); c.roundRect(x, top - 92, colw, 92, 10, stroke=0, fill=1)
             self.para(f"<b>{t}</b>", "body9", x + 16, top - 14, colw - 32)
             self.para(b, "body9", x + 16, top - 34, colw - 32)
         y -= 226
@@ -570,21 +581,22 @@ class Book:
         y = self.heart_check(y - 14, "Power without authority", "A thief may have the power to enter a house, yet he has no authority to enter it. Ability becomes fruitful only under permission.", 84)
         self.img_cover(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118)
 
-        # 11 highlights
+        # 11 the sermon's own illustrations, expanded as teaching (no repeated photo)
         self.new_page()
         y = H - 74
-        y = self.para("2.5 Pictures that preach", "h_sec", MX, y, CW)
-        pics = [(IMG("relevant", "prayer-hands.jpg"), "Submit first, then resist", "Submit yourselves therefore to God. Resist the devil, and he will flee from you."),
-                (IMG("relevant", "worship-congregation.jpg"), "A worshipping generation", "A rescued generation lifts its hands because its heart has come under God."),
-                (IMG("relevant", "shepherd.jpg"), "The shepherd pattern", "True authority serves, protects and guides like a shepherd."),
-                (IMG("relevant", "bible-study.jpg"), "The open Word", "Authority begins where the Word of God is opened and obeyed.")]
-        colw = (CW - 12) / 2
-        for i, (path, t, b) in enumerate(pics):
-            x = MX + (i % 2) * (colw + 12); top = y - (i // 2) * 282
-            self.img_cover(path, x, top - 170, colw, 170)
-            self.para(f"<b>{t}</b>", "body9", x, top - 190, colw - 10)
-            self.para(b, "body9", x, top - 208, colw - 10)
-        self.blue_strip(174, "FROM THE MESSAGE", "Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.", 76)
+        y = self.para("2.5 Authority, power and permission", "h_sec", MX, y, CW)
+        y = self.para("The message teaches this foundation through pictures drawn from ordinary life. Each picture carries the same lesson. Authority is a right that is given. Power is an ability, and ability must move under permission.", "body", MX, y - 6, CW)
+        illus = [
+            ("The traffic officer", "A bus slows down because an officer raises a hand. The officer has not pushed the bus, and the driver may be older or stronger than the officer. <i>Askari hajasukuma gari, lakini mkono wake umebeba sauti ya serikali.</i> Traffic answers the office standing behind the person, and an authorised voice can govern a place without touching a single vehicle."),
+            ("The thief in the house", "A thief may know how to enter a house in silence, yet the house is not his. <i>Uwezo wa kuingia sio ruhusa ya kuingia.</i> Ability is power, but ability is not authority. In the Kingdom, gifting must never be confused with permission, and skill must never be treated as a licence."),
+            ("The preacher at the meeting", "Pastor Joel Karanja had a voice to preach, yet he stood to preach because permission had been given for that assignment. Singers who had been leading made room when the one coordinating the meeting stood. Authority that is recognised rests at peace, and every person can serve in the place God has assigned."),
+        ]
+        for title, body in illus:
+            y = self.para(f'<font color="#2e3bd8"><b>{title}</b></font>', "body", MX, y - 14, CW)
+            y = self.para(body, "body", MX, y - 4, CW)
+        y = self.scripture("Daniel 2:21", "He removeth kings, and setteth up kings: he giveth wisdom unto the wise, and knowledge to them that know understanding.", "<i>Mungu ndiye anayenyanyua na kushusha. Hakuna kiti kinachosimama nje ya mkono wake.</i>", y - 12)
+        y = self.para("These pictures guard a young believer from presumption. Do not grasp for a place God has not given. Do not use a gift as permission. Receive the place God assigns, and carry it in His order.", "body", MX, y - 4, CW)
+        self.blue_strip(y - 16, "FROM THE MESSAGE", "Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.", 76)
 
         # 12 divider 03
         self.divider("03", "Submission<br/>From the Heart", "Authority has been defined. Now the teaching moves from the mind to the heart, where true submission is born.")
@@ -621,8 +633,9 @@ class Book:
             self.para(b, "body9", x, y - 22, colw)
         y -= 112
         y = self.para("Rightful authority must be known. Not every loud voice has been assigned to govern your life. When a believer recognises the place of each authority, honour becomes specific, practical and peaceful.", "body", MX, y, CW)
-        self.img_cover(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 168)
-        self.para('<font color="#62677c">A submitted generation still burns, still sings and still rejoices. The fire has simply learned to burn in the order of God.</font>', "small", MX, 76, CW)
+        y = self.para('<font color="#2e3bd8"><b>Willingly, not by force</b></font>', "body", MX, y - 12, CW)
+        y = self.para("Submission is a willing placing of oneself under rightful authority. <i>Haujalazimishwa. Moyo umeamua, mwili umekubali na roho imesimama kwa amani chini ya utaratibu wa Mungu.</i> Where willingness is absent, an instruction may still be enforced, yet enforcement is costly and the heart learns slowly. A willing heart travels lighter, hears correction without suspicion and learns faster.", "body", MX, y - 6, CW)
+        self.blue_strip(y - 18, "FROM THE MESSAGE", "<i>Moto ukiwa chini ya Mungu, huangaza bila kuchoma nyumba.</i> A submitted generation still burns. The fire has simply learned to burn in the order of God.", 84)
 
         # 14 child story
         self.new_page()
@@ -637,7 +650,7 @@ class Book:
         colw = (CW - 24) / 3
         for i, (t, b) in enumerate(boxes):
             x = MX + i * (colw + 12)
-            self._fill_shape(x, y - 92, colw, 82, "leaf", SOFT, r=18)
+            c.setFillColor(SOFT); c.roundRect(x, y - 92, colw, 82, 10, stroke=0, fill=1)
             self.para(f"<b>{t}</b>", "body9", x + 14, y - 14, colw - 28)
             self.para(b, "body9", x + 14, y - 34, colw - 28)
         y -= 112
@@ -669,21 +682,22 @@ class Book:
             yy -= 52
         y = yy - 18
         y = self.para("A person can only exercise authority to the measure in which that person is under authority. How a son honours his parents and how a daughter receives correction today will speak loudly when responsibility comes tomorrow.", "body", MX, y, CW)
-        self.img_cover(IMG("relevant", "kneeling-prayer.jpg"), MX, 92, CW, 168)
-        self.para('<font color="#62677c">The formed posture is learned on the knees before it is ever seen on a platform.</font>', "small", MX, 76, CW)
+        y = self.para('<font color="#2e3bd8"><b>The Damascus road</b></font>', "body", MX, y - 12, CW)
+        y = self.para("Saul travelled with letters and with power to bind believers, yet on the road he met a higher authority. The light stopped him, the voice questioned him, and the man who had come to arrest others was led by the hand into the city. There he waited and prayed, and he received instruction through Ananias. Authority that has met God learns to listen before it speaks.", "body", MX, y - 6, CW)
+        y = self.para("Ananias had to submit as well. The Lord sent him to a man who had been arresting believers, and Ananias answered honestly, then he went. He laid hands on Saul, called him brother and watched the persecutor become a preacher. Two men met under one authority on that day, and the church received an apostle.", "body", MX, y - 6, CW)
+        self.heart_check(y - 16, "Led by the hand", "The man who came to bind others was led by the hand. God still leads strong people that way, until their strength has learned submission.", 88)
 
         # 17 quotes
         self.new_page()
         y = self.heading_block("4.2 Reflections from the message")
-        self.img_cover(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200)
-        y -= 220
         c.setFillColor(BLUE); c.rect(MX, y - 38, CW, 38, stroke=0, fill=1)
         self.para('<font color="white">These are not decorative lines. They are handles for carrying the teaching through the week.</font>', "white", MX + 16, y - 12, CW - 32)
         y -= 56
-        quotes = [("He that can submit to authority can be given authority.", IMG("relevant", "doorway-light.jpg")),
-                  ("<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>", IMG("relevant", "open-door.jpg")),
-                  ("You can only exercise authority to the extent that you are under authority.", IMG("relevant", "mountain-path.jpg"))]
-        for q, path in quotes:
+        quotes = ["He that can submit to authority can be given authority.",
+                  "<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>",
+                  "You can only exercise authority to the extent that you are under authority.",
+                  "God does not look only at the action. He looks at the attitude of the heart with which the action is carried."]
+        for q in quotes:
             self.para(q, "quote", MX + 18, y - 16, CW - 36)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 72, 200)
             c.setFillColor(TEAL); c.rect(MX, y - 94, 4, 78, stroke=0, fill=1)
@@ -727,17 +741,18 @@ class Book:
             yy -= 44
         y = yy - 16
         y = self.para("Rebellion rarely introduces itself honestly. In Eden it came as a suggestion. With Miriam and Aaron it came through facts about the marriage of Moses, yet the issue before God was their handling of His appointed servant. With Korah it sounded spiritual, as if every voice carried the same placement.", "body", MX, y, CW)
-        self.blue_strip(y - 14, "FROM THE MESSAGE", "Samuel, Joseph, Ruth and David submitted and rose. Miriam, Aaron and Korah rebelled, and the earth opened beneath them.", 72)
-        self.img_cover(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150)
+        yy = self.blue_strip(y - 14, "FROM THE MESSAGE", "Samuel, Joseph, Ruth and David submitted and rose. Miriam, Aaron and Korah rebelled, and the earth opened beneath them.", 72)
+        yy = self.para("Lucifer fell through rebellion, and his kingdom still runs on that one fuel. Every act of rebellion gives that old school another student. Every act of submission gives heaven another witness. A young believer must therefore watch the spirit carrying a sentence, and not only whether the sentence sounds true.", "body", MX, yy - 6, CW)
+        self.heart_check(yy - 14, "The warning and the promise", "Rebellion opens the ground beneath a life. Submission opens doors that pride cannot force. <i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i>", 96)
 
         # 21 sermon quotes
         self.new_page()
         y = self.heading_block("5.2 Lines to carry home")
-        cards = [("<i>Ukweli unaosemwa kwa roho ya uasi bado unaweza kuumiza, kwa sababu mdomo umesema lakini moyo umekataa utaratibu wa Mungu.</i>", IMG("relevant", "mountain-path.jpg")),
-                 ("A believer must learn to ask more than whether a sentence is factual. The deeper question concerns the spirit carrying the sentence.", IMG("relevant", "bible-study.jpg")),
-                 ("<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>", IMG("relevant", "worship-youth.jpg")),
-                 ("<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i>", IMG("relevant", "doorway-light.jpg"))]
-        for q, path in cards:
+        cards = ["<i>Ukweli unaosemwa kwa roho ya uasi bado unaweza kuumiza, kwa sababu mdomo umesema lakini moyo umekataa utaratibu wa Mungu.</i>",
+                 "A believer must learn to ask more than whether a sentence is factual. The deeper question concerns the spirit carrying the sentence.",
+                 "<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>",
+                 "<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i>"]
+        for q in cards:
             self.para(q, "quote", MX + 18, y - 16, CW - 36)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 84, 220)
             c.setFillColor(TEAL); c.rect(MX, y - 106, 4, 90, stroke=0, fill=1)
@@ -772,7 +787,7 @@ class Book:
         c.drawString(MX, H - 36, "CHRISCO YOUTH AFLAME")
         c.setFillColor(white); c.setFont("Mont-Bold", 7)
         c.drawRightString(W - MX, H - 36, "PASTOR Joel KARANJA")
-        self.para('<font color="white">Now the message must leave the camp ground and enter ordinary life. Recognition comes first. Honour becomes practical. Then the submitted heart learns to carry.</font>', "white", MX, H - 70, CW)
+        self.para('<font color="white">Recognition comes first. Honour becomes practical. Then the submitted heart learns to carry authority as a trust from God.</font>', "white", MX, H - 70, CW)
         self.c.setFillColor(white); self.c.rect(0, 0, W, H - 232, stroke=0, fill=1)
         y = H - 246
         y = self.para("6.1 Recommendations for the road", "h_sec", MX, y, CW)

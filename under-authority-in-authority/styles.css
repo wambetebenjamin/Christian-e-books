@@ -67,3 +67,10 @@
 .quote-list section img{display:none}
 .scripture-card,.field-guide,.declaration,.practice-page,.blue-band,.compare-table section{border-radius:0}
 .closing>img{border-radius:0;box-shadow:none;-webkit-mask-image:none;mask-image:none}
+
+/* One photograph edge everywhere: a clean rectangle with small rounded
+   corners. No fades, masks, waves, leaf or oval crops, no pill frames,
+   and no repeated decorative edge styles. */
+.wide-photo,.summary-grid>img,.photo-grid img,.cover-photo img,.closing>img{border-radius:10px;-webkit-mask-image:none;mask-image:none;clip-path:none;box-shadow:none}
+.photo-grid figure{border-radius:10px}
+.scripture-card,.field-guide,.declaration,.practice-page,.blue-band,.compare-table section,.pullquote,.prayer{border-radius:10px}
