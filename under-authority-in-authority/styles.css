@@ -50,3 +50,9 @@
 /* Curved silhouettes in the web edition too */
 .wide-photo{border-radius:0 54px 0 54px}
 .blue-band{border-radius:0 0 64px 0}
+
+/* Premium cover: the title and the author dominate */
+.cover h1{font-size:clamp(54px,8.6vw,112px);text-transform:uppercase;letter-spacing:-.02em;line-height:1.02}
+.cover-photo img{height:300px}
+.cover-author{padding-top:24px;padding-bottom:30px}
+.cover-author strong{font-size:23px}

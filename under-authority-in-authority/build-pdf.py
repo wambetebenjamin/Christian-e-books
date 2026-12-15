@@ -56,6 +56,7 @@ ST = {
     "h_sec": style("h_sec", fontName="Mont-Bold", fontSize=19, leading=23, textColor=BLUE),
     "h_big": style("h_big", fontName="Mont-Bold", fontSize=40, leading=42, textColor=white, alignment=TA_LEFT),
     "h_cover": style("h_cover", fontName="Mont-Bold", fontSize=43, leading=45, textColor=white, alignment=TA_LEFT),
+    "h_cover2": style("h_cover2", fontName="Mont-Bold", fontSize=55, leading=57, textColor=white, alignment=TA_LEFT),
     "label": style("label", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=BLUE),
     "labelw": style("labelw", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=HexColor("#9ee7ff")),
     "quote": style("quote", fontName="Mont-Italic", fontSize=10, leading=15, textColor=INK, alignment=TA_LEFT),
@@ -360,19 +361,27 @@ class Book:
     # ---------- pages ----------
     def build(self):
         c = self.c
-        # 1 COVER
+        # 1 COVER: a premium bestseller cover. The title and the author dominate.
         self.new_page(dark=True); self.ribbons(top=True)
-        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw", MX, H - 56, CW)
-        y = self.para("Under Authority,<br/>In Authority", "h_cover", MX, H - 88, CW)
-        y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture", MX, y - 8, CW)
-        y = self.para('<font color="#c9d1ff">UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION</font>', "small", MX, y - 12, CW)
-        c.setFillColor(DEEP); c.rect(0, 0, W, 118, stroke=0, fill=1)
-        self.img_fade(IMG("relevant", "worship-congregation.jpg"), 0, 86, W, 347, fade_top=88, fade_bottom=72, bg="pagegrad")
-        self.para('<font color="#aeb8ff">Litein Senior School, Kericho County</font>', "small", MX, 102, 250)
-        self.para('<font color="white">Prepared from a camp message by <b>Pastor Joel Karanja</b></font>', "white", MX, 82, 300)
-        self.para('<font color="#aeb8ff">CHRISCO NYABOKEKI Youth Camp</font>', "small", MX, 62, 300)
-        c.setFillColor(white); c.setFont("Mont", 8); c.drawRightString(W - MX, 102, "1 December 2026")
-        c.setFont("Mont", 7.5); c.drawRightString(W - MX, 82, "CHRISCO Fellowship of Churches Worldwide")
+        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw", MX, H - 64, CW)
+        self.rule_gradient(MX, H - 80, 150)
+        y = self.para("UNDER<br/>AUTHORITY,<br/>IN AUTHORITY", "h_cover2", MX, H - 118, CW)
+        y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture", MX, y - 14, CW)
+        y = self.para('<font color="#c9d1ff">UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION</font>', "small", MX, y - 14, CW)
+        c.setFillColor(TEAL); c.rect(MX, y - 78, 4, 32, stroke=0, fill=1)
+        self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture", MX + 18, y - 44, CW - 150)
+        c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
+        self.img_fade(IMG("relevant", "worship-congregation.jpg"), 0, 118, W, 268, fade_top=64, fade_bottom=56, bg="pagegrad")
+        c.setFillColor(white); c.setFont("Mont-Bold", 16)
+        c.drawString(MX, 98, "Pastor Joel Karanja")
+        self.rule_gradient(MX, 88, 130)
+        c.setFont("Mont-Bold", 8.5); c.drawString(MX, 68, "CHRISCO NYABOKEKI YOUTH CAMP")
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 8)
+        c.drawString(MX, 52, "Litein Senior School, Kericho County")
+        c.setFillColor(white); c.setFont("Mont-Bold", 9)
+        c.drawRightString(W - MX, 68, "1 DECEMBER 2026")
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
+        c.drawRightString(W - MX, 52, "CHRISCO Fellowship of Churches Worldwide")
 
         # 2 OPENING SUMMARY
         self.new_page(dark=True)
@@ -397,7 +406,7 @@ class Book:
         y2 = self.para(txt2, "body9", x2, y, colw); y2 = self.para(txt2b, "body9", x2, y2 - 8, colw)
         self.rule_gradient(x2, min(y1, y2) - 24, colw)
         # curved photo strip and camp ground panel fill the lower page
-        self.img_wave(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128)
+        self.img_fade(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128, fade_bottom=48, clip="sweep")
         c.setFillColor(SOFT); c.roundRect(MX, 108, CW, 158, 16, stroke=0, fill=1)
         self.para('<font color="#2e3bd8"><b>FROM THE CAMP GROUND</b></font>', "label", MX + 22, 246, CW - 44)
         camp = [("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Message by", "Pastor Joel Karanja, CHRISCO Youth Aflame")]
@@ -454,7 +463,7 @@ class Book:
         self.divider("01", "A Generation<br/>Being Rescued", "The story begins at camp in Kericho, where God spoke of a rescued generation that would become answers in its time.")
         # 6 section 1
         self.new_page()
-        self.img_wave(IMG("relevant", "Kericho-tea.jpg"), MX, H - 250, CW, 190, amp=8)
+        self.img_fade(IMG("relevant", "Kericho-tea.jpg"), MX, H - 250, CW, 190, fade_bottom=52, clip="sweep")
         y = H - 268
         y = self.para("1.1 The gate and the watchman", "h_sec", MX, y, CW)
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y - 6, CW)
@@ -529,7 +538,7 @@ class Book:
             yy -= 44
             c.setStrokeColor(LINEC); c.line(MX, yy + 10, MX + CW, yy + 10)
         yy = self.heart_check(yy - 6, "Who has God placed over you in this season?", "Name each person slowly and honestly, at home, at church, at school, at work and in the nation, then thank God for the covering and correction He gives through them.", 84)
-        self.img_wave(IMG("relevant", "Jerusalem-gate.jpg"), MX, 62, CW, 116)
+        self.img_fade(IMG("relevant", "Jerusalem-gate.jpg"), MX, 62, CW, 116, fade_bottom=44, clip="sweep")
 
         # 10 methods and journey
         self.new_page()
@@ -559,23 +568,22 @@ class Book:
             self.para(b, "body9", MX + 272, y - 2, CW - 272)
             y -= 38; self.rule_gradient(MX, y + 8, CW)
         y = self.heart_check(y - 14, "Where is God teaching you to submit right now?", "Every believer has a gate in this season, a place where the heart is being trained before the hand is trusted with more.", 84)
-        self.img_wave(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118, amp=9)
+        self.img_fade(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118, fade_bottom=44, clip="sweep")
 
         # 11 highlights
         self.new_page()
         y = H - 74
         y = self.para("2.5 Pictures that preach", "h_sec", MX, y, CW)
-        pics = [(IMG("relevant", "Jerusalem-gate.jpg"), "<i>Picha</i> 1", "The gate at Jerusalem", "The watchman first submits at the gate, then he is trusted to guard it."),
-                (IMG("relevant", "worship-congregation.jpg"), "<i>Picha</i> 2", "A worshipping generation", "A rescued generation lifts its hands because its heart has come under God."),
-                (IMG("relevant", "shepherd.jpg"), "<i>Picha</i> 3", "The shepherd pattern", "True authority serves, protects and guides like a shepherd."),
-                (IMG("relevant", "bible-study.jpg"), "<i>Picha</i> 4", "The open Word", "Authority begins where the Word of God is opened and obeyed.")]
+        pics = [(IMG("relevant", "Jerusalem-gate.jpg"), "The gate at Jerusalem", "The watchman first submits at the gate, then he is trusted to guard it."),
+                (IMG("relevant", "worship-congregation.jpg"), "A worshipping generation", "A rescued generation lifts its hands because its heart has come under God."),
+                (IMG("relevant", "shepherd.jpg"), "The shepherd pattern", "True authority serves, protects and guides like a shepherd."),
+                (IMG("relevant", "bible-study.jpg"), "The open Word", "Authority begins where the Word of God is opened and obeyed.")]
         colw = (CW - 12) / 2
-        for i, (path, day, t, b) in enumerate(pics):
+        for i, (path, t, b) in enumerate(pics):
             x = MX + (i % 2) * (colw + 12); top = y - (i // 2) * 282
             self.img_sweep(path, x, top - 170, colw, 170, 46)
-            self.para(day, "num", x + 14, top - 186, colw - 28)
-            self.para(f"<b>{t}</b>", "body9", x + 14, top - 212, colw - 28)
-            self.para(b, "body9", x + 14, top - 228, colw - 28)
+            self.para(f"<b>{t}</b>", "body9", x + 14, top - 190, colw - 28)
+            self.para(b, "body9", x + 14, top - 208, colw - 28)
         self.blue_strip(174, "CARRY THIS", "Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.", 76)
 
         # 12 divider 03
@@ -619,7 +627,7 @@ class Book:
         # 14 child story
         self.new_page()
         y = self.heading_block("3.3 Sitting outside, standing inside")
-        self.img_wave(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240, amp=10)
+        self.img_fade(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240, fade_bottom=54, clip="sweep")
         y -= 260
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 6, CW)
@@ -667,7 +675,7 @@ class Book:
         # 17 quotes
         self.new_page()
         y = self.heading_block("4.2 Reflections from the message")
-        self.img_wave(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200)
+        self.img_fade(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200, fade_bottom=50, clip="sweep")
         y -= 220
         c.setFillColor(BLUE); c.rect(MX, y - 38, CW, 38, stroke=0, fill=1)
         self.para('<font color="white">These are not decorative lines. They are handles for carrying the teaching through the week.</font>', "white", MX + 16, y - 12, CW - 32)
@@ -720,7 +728,7 @@ class Book:
         y = yy - 16
         y = self.para("Rebellion rarely introduces itself honestly. In Eden it came as a suggestion. With Miriam and Aaron it came through facts about the marriage of Moses, yet the issue before God was their handling of His appointed servant. With Korah it sounded spiritual, as if every voice carried the same placement.", "body", MX, y, CW)
         self.blue_strip(y - 14, "CHOOSE YOUR ROAD", "Two roads are open before every young believer, and the fruit of each road is already written in Scripture.", 72)
-        self.img_wave(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150)
+        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150, fade_bottom=48, clip="sweep")
 
         # 21 sermon quotes
         self.new_page()
@@ -753,7 +761,7 @@ class Book:
             self.para(item, "body9", MX + 16, y - 2, CW - 16)
             c.setFillColor(CYAN); c.rect(MX, y - 13, 6, 6, stroke=0, fill=1); y -= 24
         self.heart_check(y - 18, "The hidden season is not a wasted season", "God hides the vessel while He forms the vessel. Stay faithful where you are planted, and let the forming finish its work.", 88)
-        self.img_wave(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150)
+        self.img_fade(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150, fade_bottom=48, clip="sweep")
 
         # 23 divider 06
         self.divider("06", "Recognise, Honour<br/>and Carry", "The teaching now comes home to parents, church, school, work and nation, and ends with seven days of practice.")
