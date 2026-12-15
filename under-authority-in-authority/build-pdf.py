@@ -18,7 +18,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph
 from reportlab.pdfgen import canvas
-from PIL import Image as PILImage
+import tempfile
+from PIL import Image as PILImage, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "Under-Authority-In-Authority-CHRISCO-Youth-Aflame.pdf")
@@ -106,38 +107,111 @@ class Book:
         c.drawImage(path, x + (w - dw) / 2, y + (h - dh) / 2, width=dw, height=dh, mask="auto")
         c.restoreState()
 
-    def img_curved(self, path, x, y, w, h, r=16):
-        """Image inside a rounded frame with a soft shadow, for a livelier page."""
-        c = self.c
-        c.saveState()
-        try: c.setFillAlpha(0.15)
-        except Exception: pass
-        c.setFillColor(HexColor("#8d97d8")); c.roundRect(x + 5, y - 6, w, h, r, stroke=0, fill=1)
-        try: c.setFillAlpha(1)
-        except Exception: pass
-        c.restoreState()
-        im = PILImage.open(path); iw, ih = im.size
-        scale = max(w / iw, h / ih); dw, dh = iw * scale, ih * scale
-        c.saveState()
-        pp = c.beginPath(); pp.roundRect(x, y, w, h, r); c.clipPath(pp, stroke=0, fill=0)
-        c.drawImage(path, x + (w - dw) / 2, y + (h - dh) / 2, width=dw, height=dh, mask="auto")
-        c.restoreState()
-        c.setStrokeColor(HexColor("#c9cff5")); c.setLineWidth(1)
-        c.roundRect(x, y, w, h, r, stroke=1, fill=0)
+    def _rgba_cover(self, path, w, h, scale=2):
+        im = PILImage.open(path).convert("RGB")
+        tw, th = max(2, int(w * scale)), max(2, int(h * scale))
+        sc = max(tw / im.width, th / im.height)
+        im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), PILImage.LANCZOS)
+        left = (im.width - tw) // 2; top = (im.height - th) // 2
+        return im.crop((left, top, left + tw, top + th)).convert("RGBA"), tw, th
 
-    def img_arch(self, path, x, y, w, h, lift=30):
-        """Full width image whose top edge rises in a gentle arch."""
-        c = self.c
+    def _tmp_png(self, im, key):
+        if not hasattr(self, "_tmpdir"):
+            self._tmpdir = tempfile.mkdtemp(prefix="bookfx_")
+        if im.mode == "RGB":
+            fp = os.path.join(self._tmpdir, key + ".jpg"); im.save(fp, quality=86)
+        else:
+            fp = os.path.join(self._tmpdir, key + ".png"); im.save(fp)
+        return fp
+
+    def _flatten(self, im, x, y, w, h, bg):
+        tw, th = im.size
+        if bg == "pagegrad":
+            base = PILImage.new("RGB", (tw, th)); bd = ImageDraw.Draw(base)
+            topc, botc = (62, 78, 232), (13, 20, 94)
+            for r in range(th):
+                page_y = y + h - (r * h / th)
+                t = 1 - page_y / H
+                bd.line([(0, r), (tw, r)], fill=tuple(int(topc[i] + (botc[i] - topc[i]) * t) for i in range(3)))
+        else:
+            base = PILImage.new("RGB", (tw, th), (255, 255, 255))
+        return PILImage.alpha_composite(base.convert("RGBA"), im).convert("RGB")
+
+    def img_fade(self, path, x, y, w, h, fade_top=0, fade_bottom=0, bg="white"):
+        """The photograph dissolves into the page colour along one or two edges."""
+        im, tw, th = self._rgba_cover(path, w, h)
+        alpha = PILImage.new("L", (tw, th), 255); dr = ImageDraw.Draw(alpha)
+        if fade_top:
+            f = min(int(fade_top * 2), th)
+            for i in range(f): dr.line([(0, i), (tw, i)], fill=int(255 * (i + 1) / f))
+        if fade_bottom:
+            f = min(int(fade_bottom * 2), th)
+            for i in range(f): dr.line([(0, th - 1 - i), (tw, th - 1 - i)], fill=int(255 * (i + 1) / f))
+        im.putalpha(alpha)
+        im = self._flatten(im, x, y, w, h, bg)
+        key = f"fade{abs(hash((path, tw, th, fade_top, fade_bottom, bg)))%999999}"
+        self.c.drawImage(self._tmp_png(im, key), x, y, width=w, height=h, mask="auto")
+
+    def img_feather(self, path, x, y, w, h, feather=24):
+        """Four side soft feathering. No boundary is visible at all."""
+        im, tw, th = self._rgba_cover(path, w, h)
+        f = int(feather * 2)
+        mask = PILImage.new("L", (tw, th), 0)
+        ImageDraw.Draw(mask).rectangle([f, f, tw - f, th - f], fill=255)
+        im.putalpha(mask.filter(ImageFilter.GaussianBlur(f / 2)))
+        im = self._flatten(im, x, y, w, h, "white")
+        key = f"fth{abs(hash((path, tw, th, feather)))%999999}"
+        self.c.drawImage(self._tmp_png(im, key), x, y, width=w, height=h, mask="auto")
+
+    def _clipped(self, path, x, y, w, h, builder, pad=0):
         im = PILImage.open(path); iw, ih = im.size
-        scale = max(w / iw, (h + lift) / ih); dw, dh = iw * scale, ih * scale
-        c.saveState()
-        pp = c.beginPath()
-        pp.moveTo(x, y); pp.lineTo(x, y + h - lift)
-        pp.curveTo(x + w * 0.30, y + h + lift, x + w * 0.70, y + h + lift, x + w, y + h - lift)
-        pp.lineTo(x + w, y); pp.close()
-        c.clipPath(pp, stroke=0, fill=0)
-        c.drawImage(path, x + (w - dw) / 2, y + (h + lift - dh) / 2, width=dw, height=dh, mask="auto")
+        sc = max(w / iw, (h + 2 * pad) / ih); dw, dh = iw * sc, ih * sc
+        c = self.c; c.saveState()
+        pp = c.beginPath(); builder(pp); c.clipPath(pp, stroke=0, fill=0)
+        c.drawImage(path, x + (w - dw) / 2, y - pad + (h + 2 * pad - dh) / 2, width=dw, height=dh, mask="auto")
         c.restoreState()
+
+    def img_leaf(self, path, x, y, w, h, r=64):
+        """One sweeping curve at the bottom right. The other corners stay crisp."""
+        K = 0.5523
+        def b(pp):
+            pp.moveTo(x, y); pp.lineTo(x + w - r, y)
+            pp.curveTo(x + w - r + K * r, y, x + w, y + r - K * r, x + w, y + r)
+            pp.lineTo(x + w, y + h); pp.lineTo(x, y + h); pp.close()
+        self._clipped(path, x, y, w, h, b)
+
+    def img_sweep(self, path, x, y, w, h, r=48):
+        """Two diagonal corners curve deeply. The other two stay sharp."""
+        K = 0.5523
+        def b(pp):
+            pp.moveTo(x, y + h); pp.lineTo(x + w - r, y + h)
+            pp.curveTo(x + w - r + K * r, y + h, x + w, y + h - r + K * r, x + w, y + h - r)
+            pp.lineTo(x + w, y); pp.lineTo(x + r, y)
+            pp.curveTo(x + r - K * r, y, x, y + r - K * r, x, y + r)
+            pp.close()
+        self._clipped(path, x, y, w, h, b)
+
+    def img_wave(self, path, x, y, w, h, amp=13):
+        """A wide photograph cut along one gentle horizon wave."""
+        def b(pp):
+            pp.moveTo(x, y + amp)
+            pp.curveTo(x + w * 0.25, y - amp, x + w * 0.45, y + amp * 1.6, x + w * 0.58, y + amp * 0.6)
+            pp.curveTo(x + w * 0.72, y - amp * 0.4, x + w * 0.86, y + amp * 1.4, x + w, y + amp * 0.7)
+            pp.lineTo(x + w, y + h); pp.lineTo(x, y + h); pp.close()
+        self._clipped(path, x, y, w, h, b, pad=amp + 2)
+
+    def img_oval(self, path, x, y, w, h):
+        """A plain off centre pebble crop with no decoration."""
+        K = 0.5523
+        cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2, h / 2
+        def b(pp):
+            pp.moveTo(cx + rx, cy)
+            pp.curveTo(cx + rx, cy + K * ry, cx + K * rx, cy + ry, cx, cy + ry)
+            pp.curveTo(cx - K * rx, cy + ry, cx - rx, cy + K * ry, cx - rx, cy)
+            pp.curveTo(cx - rx, cy - K * ry, cx - K * rx, cy - ry, cx, cy - ry)
+            pp.curveTo(cx + K * rx, cy - ry, cx + rx, cy - K * ry, cx + rx, cy)
+            pp.close()
+        self._clipped(path, x, y, w, h, b)
 
     def header(self):
         c = self.c
@@ -162,7 +236,7 @@ class Book:
 
     def heart_check(self, y_top, title, text, h=88):
         c = self.c
-        c.setFillColor(SOFT); c.roundRect(MX, y_top - h, CW, h, 14, stroke=0, fill=1)
+        c.setFillColor(SOFT); c.rect(MX, y_top - h, CW, h, stroke=0, fill=1)
         c.setFillColor(CYAN); c.rect(MX + 14, y_top - h + 14, 4, h - 28, stroke=0, fill=1)
         self.para('<font color="#2e3bd8"><b>HEART CHECK</b></font>', "label", MX + 30, y_top - 18, CW - 60)
         yy = self.para(f"<b>{title}</b>", "body9", MX + 30, y_top - 32, CW - 60)
@@ -171,7 +245,7 @@ class Book:
 
     def blue_strip(self, y_top, title, text, h=84):
         c = self.c
-        c.setFillColor(BLUE); c.roundRect(MX, y_top - h, CW, h, 14, stroke=0, fill=1)
+        c.setFillColor(BLUE); c.rect(MX, y_top - h, CW, h, stroke=0, fill=1)
         self.para(f'<font color="#9ee7ff"><b>{title}</b></font>', "labelw", MX + 22, y_top - 20, CW - 44)
         self.para(f'<font color="white">{text}</font>', "white", MX + 22, y_top - 36, CW - 44)
         return y_top - h - 14
@@ -247,7 +321,7 @@ class Book:
     def scripture(self, ref, text, flow, y):
         c = self.c
         box_h = 116
-        c.setFillColor(BLUE); c.roundRect(MX, y - box_h, CW, box_h, 12, stroke=0, fill=1)
+        c.setFillColor(BLUE); c.rect(MX, y - box_h, CW, box_h, stroke=0, fill=1)
         c.setFillColor(TEAL)
         try: c.setFillAlpha(0.30)
         except Exception: pass
@@ -268,9 +342,8 @@ class Book:
         y = self.para("Under Authority,<br/>In Authority", "h_cover", MX, H - 88, CW)
         y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture", MX, y - 8, CW)
         y = self.para('<font color="#c9d1ff">UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION</font>', "small", MX, y - 12, CW)
-        self.img_arch(IMG("relevant", "worship-congregation.jpg"), 0, 118, W, 315)
         c.setFillColor(DEEP); c.rect(0, 0, W, 118, stroke=0, fill=1)
-        self.ribbons(bottom=True)
+        self.img_fade(IMG("relevant", "worship-congregation.jpg"), 0, 86, W, 347, fade_top=88, fade_bottom=72, bg="pagegrad")
         self.para('<font color="#aeb8ff">Litein Senior School, Kericho County</font>', "small", MX, 102, 250)
         self.para('<font color="white">Prepared from a camp message by <b>Pastor Joel Karanja</b></font>', "white", MX, 82, 300)
         self.para('<font color="#aeb8ff">CHRISCO NYABOKEKI Youth Camp</font>', "small", MX, 62, 300)
@@ -288,7 +361,7 @@ class Book:
         c.setFillColor(white); c.setFont("Mont-Bold", 7)
         c.drawRightString(W - MX, H - 30, "PASTOR Joel KARANJA")
         self.para("Opening<br/>Summary", "h_big", MX, H - 58, CW)
-        self.img_curved(IMG("relevant", "bible-study.jpg"), MX, H - 356, 150, 158, 14)
+        self.img_leaf(IMG("relevant", "bible-study.jpg"), MX, H - 356, 150, 158, 52)
         colw = (CW - 168 - 24) / 2
         x1 = MX + 174; x2 = x1 + colw + 24
         txt1 = "God is rescuing a generation, and the rescued will become answers in their own time. They will answer in their homes. They will answer in school, in church and in the life of the nation. <i>Kizazi hiki hakitaokolewa ili kibaki kimya. Kitasimama mahali pake na kubeba nuru ya Kristo kwa ujasiri.</i>"
@@ -300,7 +373,7 @@ class Book:
         y2 = self.para(txt2, "body9", x2, y, colw); y2 = self.para(txt2b, "body9", x2, y2 - 8, colw)
         self.rule_gradient(x2, min(y1, y2) - 24, colw)
         # curved photo strip and camp ground panel fill the lower page
-        self.img_curved(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128, 18)
+        self.img_wave(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128)
         c.setFillColor(SOFT); c.roundRect(MX, 108, CW, 158, 16, stroke=0, fill=1)
         self.para('<font color="#2e3bd8"><b>FROM THE CAMP GROUND</b></font>', "label", MX + 22, 246, CW - 44)
         camp = [("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Message by", "Pastor Joel Karanja, CHRISCO Youth Aflame")]
@@ -320,7 +393,7 @@ class Book:
 
         # 3 KEY OUTCOMES
         self.new_page()
-        self.img_curved(IMG("relevant", "worship-youth.jpg"), MX, H - 302, CW, 248, 20)
+        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, H - 302, CW, 248, fade_bottom=62)
         y = H - 330
         y = self.para("WHAT THIS BOOK WILL BUILD", "label", MX, y, CW)
         y = self.para("Key Outcomes", "h_sec", MX, y - 4, CW)
@@ -357,7 +430,7 @@ class Book:
         self.divider("01", "A Generation<br/>Being Rescued", "The story begins at camp in Kericho, where God spoke of a rescued generation that would become answers in its time.")
         # 6 section 1
         self.new_page()
-        self.img_curved(IMG("relevant", "Kericho-tea.jpg"), MX, H - 240, CW, 190, 20)
+        self.img_wave(IMG("relevant", "Kericho-tea.jpg"), MX, H - 240, CW, 190)
         y = H - 252
         y = self.para("1.1 The gate and the watchman", "h_sec", MX, y, CW)
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y - 6, CW)
@@ -401,7 +474,7 @@ class Book:
             c.setFillColor(CYAN); c.rect(x, y - 58, 2, 48, stroke=0, fill=1)
             self.para(f"<b>{t}</b>", "body9", x + 10, y - 4, colw - 10)
             self.para(b, "body9", x + 10, y - 22, colw - 10)
-        c.setFillColor(BLUE); c.roundRect(MX, 64, CW, 128, 16, stroke=0, fill=1)
+        c.setFillColor(BLUE); c.rect(MX, 64, CW, 128, stroke=0, fill=1)
         self.para('<font color="#9ee7ff"><b>AT THE GATE</b></font>', "labelw", MX + 22, 172, CW - 44)
         self.para('<font color="white">The watchman first submits at the gate, and then he is trusted to guard it. <i>Mlinzi huanza kwa kunyenyekea, ndipo anaaminiwa kulinda.</i></font>', "white", MX + 22, 156, CW - 44)
 
@@ -432,7 +505,7 @@ class Book:
             yy -= 44
             c.setStrokeColor(LINEC); c.line(MX, yy + 10, MX + CW, yy + 10)
         yy = self.heart_check(yy - 6, "Who has God placed over you in this season?", "Name each person slowly and honestly, at home, at church, at school, at work and in the nation, then thank God for the covering and correction He gives through them.", 84)
-        self.img_curved(IMG("relevant", "Jerusalem-gate.jpg"), MX, 64, CW, 126, 18)
+        self.img_wave(IMG("relevant", "Jerusalem-gate.jpg"), MX, 64, CW, 126)
 
         # 10 methods and journey
         self.new_page()
@@ -462,7 +535,7 @@ class Book:
             self.para(b, "body9", MX + 272, y - 2, CW - 272)
             y -= 38; self.rule_gradient(MX, y + 8, CW)
         y = self.heart_check(y - 14, "Where is God teaching you to submit right now?", "Every believer has a gate in this season, a place where the heart is being trained before the hand is trusted with more.", 84)
-        self.img_curved(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118, 18)
+        self.img_leaf(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118, 56)
 
         # 11 highlights
         self.new_page()
@@ -475,8 +548,7 @@ class Book:
         colw = (CW - 12) / 2
         for i, (path, day, t, b) in enumerate(pics):
             x = MX + (i % 2) * (colw + 12); top = y - (i // 2) * 282
-            self.img_curved(path, x, top - 170, colw, 170, 14)
-            c.setFillColor(SOFT); c.roundRect(x, top - 270, colw, 100, 12, stroke=0, fill=1)
+            self.img_sweep(path, x, top - 170, colw, 170, 46)
             self.para(day, "num", x + 14, top - 186, colw - 28)
             self.para(f"<b>{t}</b>", "body9", x + 14, top - 212, colw - 28)
             self.para(b, "body9", x + 14, top - 228, colw - 28)
@@ -517,13 +589,13 @@ class Book:
             self.para(b, "body9", x, y - 22, colw)
         y -= 112
         y = self.para("Rightful authority must be known. Not every loud voice has been assigned to govern your life. When a believer recognises the place of each authority, honour becomes specific, practical and peaceful.", "body", MX, y, CW)
-        self.img_curved(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 168, 18)
+        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 168, fade_bottom=54)
         self.para('<font color="#62677c">A submitted generation still burns, still sings and still rejoices. The fire has simply learned to burn in the order of God.</font>', "small", MX, 76, CW)
 
         # 14 child story
         self.new_page()
         y = self.heading_block("3.3 Sitting outside, standing inside")
-        self.img_curved(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240, 18)
+        self.img_leaf(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240, 72)
         y -= 260
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 6, CW)
@@ -533,7 +605,7 @@ class Book:
         colw = (CW - 24) / 3
         for i, (t, b) in enumerate(boxes):
             x = MX + i * (colw + 12)
-            c.setFillColor(SOFT); c.roundRect(x, y - 92, colw, 82, 12, stroke=0, fill=1)
+            c.setFillColor(SOFT); c.rect(x, y - 92, colw, 82, stroke=0, fill=1)
             self.para(f"<b>{t}</b>", "body9", x + 14, y - 14, colw - 28)
             self.para(b, "body9", x + 14, y - 34, colw - 28)
         y -= 112
@@ -565,13 +637,13 @@ class Book:
             yy -= 52
         y = yy - 18
         y = self.para("A person can only exercise authority to the measure in which that person is under authority. How a son honours his parents and how a daughter receives correction today will speak loudly when responsibility comes tomorrow.", "body", MX, y, CW)
-        self.img_curved(IMG("relevant", "kneeling-prayer.jpg"), MX, 92, CW, 168, 18)
+        self.img_feather(IMG("relevant", "kneeling-prayer.jpg"), MX, 92, CW, 168, 24)
         self.para('<font color="#62677c">The formed posture is learned on the knees before it is ever seen on a platform.</font>', "small", MX, 76, CW)
 
         # 17 quotes
         self.new_page()
         y = self.heading_block("4.2 Reflections from the message")
-        self.img_curved(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200, 18)
+        self.img_wave(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200)
         y -= 220
         c.setFillColor(BLUE); c.rect(MX, y - 38, CW, 38, stroke=0, fill=1)
         self.para('<font color="white">These are not decorative lines. They are handles for carrying the teaching through the week.</font>', "white", MX + 16, y - 12, CW - 32)
@@ -580,10 +652,10 @@ class Book:
                   ("<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>", IMG("relevant", "open-door.jpg")),
                   ("You can only exercise authority to the extent that you are under authority.", IMG("relevant", "mountain-path.jpg"))]
         for q, path in quotes:
-            c.setFillColor(SOFT); c.roundRect(MX, y - 108, CW, 108, 14, stroke=0, fill=1)
             self.para(q, "quote", MX + 18, y - 16, CW - 190)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 72, 200)
-            self.img_curved(path, MX + CW - 146, y - 100, 132, 92, 12)
+            self.img_oval(path, MX + CW - 146, y - 100, 132, 92)
+            self.rule_gradient(MX, y - 116, CW)
             y -= 124
 
         # 18 centurion and sceva
@@ -596,7 +668,7 @@ class Book:
         y = self.para("Satan also met boundaries around Job. He could touch only what God permitted. Darkness understands limits even when believers ignore them. James therefore gives the order of victory.", "body", MX, y - 6, CW)
         y = self.scripture("James 4:7", "Submit yourselves therefore to God. Resist the devil, and he will flee from you.", "<i>Kunyenyekea hutangulia, upinzani hufuata, na adui hukimbia.</i>", y - 8)
         self.heart_check(y - 2, "Submit first, then resist", "Victory in this Kingdom begins on the knees. The heart that has bowed to God can stand against darkness without fear.", 84)
-        self.img_curved(IMG("relevant", "doorway-light.jpg"), MX, 66, CW, 118, 16)
+        self.img_fade(IMG("relevant", "doorway-light.jpg"), MX, 66, CW, 118, fade_top=56)
 
         # 19 divider 05
         self.divider("05", "Those Who Submitted<br/>and Rose", "The pattern becomes people. Samuel, Joseph, Ruth and David walked this road, while others fell through rebellion.")
@@ -624,7 +696,7 @@ class Book:
         y = yy - 16
         y = self.para("Rebellion rarely introduces itself honestly. In Eden it came as a suggestion. With Miriam and Aaron it came through facts about the marriage of Moses, yet the issue before God was their handling of His appointed servant. With Korah it sounded spiritual, as if every voice carried the same placement.", "body", MX, y, CW)
         self.blue_strip(y - 14, "CHOOSE YOUR ROAD", "Two roads are open before every young believer, and the fruit of each road is already written in Scripture.", 72)
-        self.img_curved(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150, 18)
+        self.img_wave(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150)
 
         # 21 sermon quotes
         self.new_page()
@@ -634,10 +706,10 @@ class Book:
                  ("<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>", IMG("relevant", "worship-youth.jpg")),
                  ("<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i>", IMG("relevant", "doorway-light.jpg"))]
         for q, path in cards:
-            c.setFillColor(SOFT); c.roundRect(MX, y - 118, CW, 118, 14, stroke=0, fill=1)
             self.para(q, "quote", MX + 18, y - 16, CW - 190)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 84, 220)
-            self.img_curved(path, MX + CW - 146, y - 108, 132, 102, 12)
+            self.img_oval(path, MX + CW - 146, y - 108, 132, 102)
+            self.rule_gradient(MX, y - 126, CW)
             y -= 134
         self.blue_strip(212, "CARRY THESE LINES HOME", "Read one line aloud each morning this week, and let the line search the heart before the day begins.", 76)
 
@@ -657,7 +729,7 @@ class Book:
             self.para(item, "body9", MX + 16, y - 2, CW - 16)
             c.setFillColor(CYAN); c.rect(MX, y - 13, 6, 6, stroke=0, fill=1); y -= 24
         self.heart_check(y - 18, "The hidden season is not a wasted season", "God hides the vessel while He forms the vessel. Stay faithful where you are planted, and let the forming finish its work.", 88)
-        self.img_curved(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150, 16)
+        self.img_wave(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150)
 
         # 23 divider 06
         self.divider("06", "Recognise, Honour<br/>and Carry", "The teaching now comes home to parents, church, school, work and nation, and ends with seven days of practice.")
