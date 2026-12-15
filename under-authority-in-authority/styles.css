@@ -46,3 +46,7 @@
 .declaration,.practice-page{border-radius:0 18px 0 18px}
 .compare-table section{border-radius:0}
 .closing>img{border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
+
+/* Curved silhouettes in the web edition too */
+.wide-photo{border-radius:0 54px 0 54px}
+.blue-band{border-radius:0 0 64px 0}
