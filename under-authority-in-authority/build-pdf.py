@@ -263,7 +263,7 @@ class Book:
         c = self.c
         self._fill_shape(MX, y_top - h, CW, h, "leaf", SOFT, r=22)
         c.setFillColor(CYAN); c.rect(MX + 14, y_top - h + 14, 4, h - 28, stroke=0, fill=1)
-        self.para('<font color="#2e3bd8"><b>HEART CHECK</b></font>', "label", MX + 30, y_top - 18, CW - 60)
+        self.para('<font color="#2e3bd8"><b>FROM THE MESSAGE</b></font>', "label", MX + 30, y_top - 18, CW - 60)
         yy = self.para(f"<b>{title}</b>", "body9", MX + 30, y_top - 32, CW - 60)
         self.para(text, "body9", MX + 30, yy - 4, CW - 60)
         return y_top - h - 14
@@ -394,7 +394,7 @@ class Book:
         c.setFillColor(white); c.setFont("Mont-Bold", 7)
         c.drawRightString(W - MX, H - 36, "PASTOR Joel KARANJA")
         self.para("Opening<br/>Summary", "h_big", MX, H - 58, CW)
-        self.img_oval(IMG("relevant", "bible-study.jpg"), MX, H - 356, 150, 158)
+        self.img_cover(IMG("relevant", "bible-study.jpg"), MX, H - 356, 150, 158)
         colw = (CW - 168 - 24) / 2
         x1 = MX + 174; x2 = x1 + colw + 24
         txt1 = "God is rescuing a generation, and the rescued will become answers in their own time. They will answer in their homes. They will answer in school, in church and in the life of the nation. <i>Kizazi hiki hakitaokolewa ili kibaki kimya. Kitasimama mahali pake na kubeba nuru ya Kristo kwa ujasiri.</i>"
@@ -406,7 +406,7 @@ class Book:
         y2 = self.para(txt2, "body9", x2, y, colw); y2 = self.para(txt2b, "body9", x2, y2 - 8, colw)
         self.rule_gradient(x2, min(y1, y2) - 24, colw)
         # curved photo strip and camp ground panel fill the lower page
-        self.img_fade(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128, fade_bottom=48, clip="sweep")
+        self.img_cover(IMG("relevant", "open-door.jpg"), MX, 292, CW, 128)
         c.setFillColor(SOFT); c.roundRect(MX, 108, CW, 158, 16, stroke=0, fill=1)
         self.para('<font color="#2e3bd8"><b>FROM THE CAMP GROUND</b></font>', "label", MX + 22, 246, CW - 44)
         camp = [("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Message by", "Pastor Joel Karanja, CHRISCO Youth Aflame")]
@@ -426,7 +426,7 @@ class Book:
 
         # 3 KEY OUTCOMES
         self.new_page()
-        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, H - 302, CW, 248, fade_bottom=62, clip="sweep")
+        self.img_cover(IMG("relevant", "worship-youth.jpg"), MX, H - 302, CW, 248)
         y = H - 330
         y = self.para("WHAT THIS BOOK WILL BUILD", "label", MX, y, CW)
         y = self.para("Key Outcomes", "h_sec", MX, y - 4, CW)
@@ -463,7 +463,7 @@ class Book:
         self.divider("01", "A Generation<br/>Being Rescued", "The story begins at camp in Kericho, where God spoke of a rescued generation that would become answers in its time.")
         # 6 section 1
         self.new_page()
-        self.img_fade(IMG("relevant", "Kericho-tea.jpg"), MX, H - 250, CW, 190, fade_bottom=52, clip="sweep")
+        self.img_cover(IMG("relevant", "Kericho-tea.jpg"), MX, H - 250, CW, 190)
         y = H - 268
         y = self.para("1.1 The gate and the watchman", "h_sec", MX, y, CW)
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y - 6, CW)
@@ -482,7 +482,7 @@ class Book:
         y = self.para("1.2 Why this matters now", "h_sec", MX, y, CW)
         y = self.para("Our generation loves speed. A clip travels fast, a gift announces itself fast and a platform can appear in one night. Scripture moves with another wisdom. God forms a vessel before He fills a vessel in public. Joseph served in a house and then in a prison. Samuel slept near the ark while learning the voice of God. David returned to the sheep after the oil had touched his head.", "body", MX, y - 6, CW)
         y = self.para("<i>Mungu hafanyi haraka ya kumtuma mtu ambaye bado hajafundishwa kukaa chini yake.</i> The seasons of being under are not wasted seasons. They are the workshop of authority.", "body", MX, y - 6, CW)
-        self.heart_check(y - 20, "Are you in a hidden season right now?", "Do not despise the place where God is forming you. The sheep field, the classroom and the quiet duty at home are also altars of preparation.", 88)
+        self.heart_check(y - 20, "<i>Kunyenyekea sio udhaifu</i>", "Submission is not weakness. God does not look only at the action. He looks at the attitude of the heart with which the action is carried.", 88)
 
         # 7 section 1 continued
         self.new_page()
@@ -508,8 +508,8 @@ class Book:
             self.para(f"<b>{t}</b>", "body9", x + 10, y - 4, colw - 10)
             self.para(b, "body9", x + 10, y - 22, colw - 10)
         self._fill_shape(MX, 64, CW, 128, "leaf", BLUE, r=24)
-        self.para('<font color="#9ee7ff"><b>AT THE GATE</b></font>', "labelw", MX + 22, 172, CW - 44)
-        self.para('<font color="white">The watchman first submits at the gate, and then he is trusted to guard it. <i>Mlinzi huanza kwa kunyenyekea, ndipo anaaminiwa kulinda.</i></font>', "white", MX + 22, 156, CW - 44)
+        self.para('<font color="#9ee7ff"><b>PSALM 24:1</b></font>', "labelw", MX + 22, 172, CW - 44)
+        self.para('<font color="white">The earth is the Lord\u2019s, and the fulness thereof. Authority began with God, who rules over all, and every authority on earth is delegated by Him.</font>', "white", MX + 22, 156, CW - 44)
 
         # 8 divider 02
         self.divider("02", "What Authority<br/>Truly Is", "A rescued generation now asks a foundational question. Where does authority come from, and how is it different from power?")
@@ -537,8 +537,8 @@ class Book:
             self.para(b, "body9", MX + 148, yy - 6, CW - 148)
             yy -= 44
             c.setStrokeColor(LINEC); c.line(MX, yy + 10, MX + CW, yy + 10)
-        yy = self.heart_check(yy - 6, "Who has God placed over you in this season?", "Name each person slowly and honestly, at home, at church, at school, at work and in the nation, then thank God for the covering and correction He gives through them.", 84)
-        self.img_fade(IMG("relevant", "Jerusalem-gate.jpg"), MX, 62, CW, 116, fade_bottom=44, clip="sweep")
+        yy = self.heart_check(yy - 6, "There is no authority except from God", "<i>Hakuna mamlaka ila ile imetoka kwa Mungu.</i> God gives kingdoms to whom He wills, and no leader rules without Him allowing it.", 84)
+        self.img_cover(IMG("relevant", "prayer-hands.jpg"), MX, 62, CW, 116)
 
         # 10 methods and journey
         self.new_page()
@@ -567,24 +567,24 @@ class Book:
             self.para(f"<b>{t}</b>", "body9", MX + 88, y - 2, 170)
             self.para(b, "body9", MX + 272, y - 2, CW - 272)
             y -= 38; self.rule_gradient(MX, y + 8, CW)
-        y = self.heart_check(y - 14, "Where is God teaching you to submit right now?", "Every believer has a gate in this season, a place where the heart is being trained before the hand is trusted with more.", 84)
-        self.img_fade(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118, fade_bottom=44, clip="sweep")
+        y = self.heart_check(y - 14, "Power without authority", "A thief may have the power to enter a house, yet he has no authority to enter it. Ability becomes fruitful only under permission.", 84)
+        self.img_cover(IMG("relevant", "mountain-path.jpg"), MX, 66, CW, 118)
 
         # 11 highlights
         self.new_page()
         y = H - 74
         y = self.para("2.5 Pictures that preach", "h_sec", MX, y, CW)
-        pics = [(IMG("relevant", "Jerusalem-gate.jpg"), "The gate at Jerusalem", "The watchman first submits at the gate, then he is trusted to guard it."),
+        pics = [(IMG("relevant", "prayer-hands.jpg"), "Submit first, then resist", "Submit yourselves therefore to God. Resist the devil, and he will flee from you."),
                 (IMG("relevant", "worship-congregation.jpg"), "A worshipping generation", "A rescued generation lifts its hands because its heart has come under God."),
                 (IMG("relevant", "shepherd.jpg"), "The shepherd pattern", "True authority serves, protects and guides like a shepherd."),
                 (IMG("relevant", "bible-study.jpg"), "The open Word", "Authority begins where the Word of God is opened and obeyed.")]
         colw = (CW - 12) / 2
         for i, (path, t, b) in enumerate(pics):
             x = MX + (i % 2) * (colw + 12); top = y - (i // 2) * 282
-            self.img_sweep(path, x, top - 170, colw, 170, 46)
-            self.para(f"<b>{t}</b>", "body9", x + 14, top - 190, colw - 28)
-            self.para(b, "body9", x + 14, top - 208, colw - 28)
-        self.blue_strip(174, "CARRY THIS", "Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.", 76)
+            self.img_cover(path, x, top - 170, colw, 170)
+            self.para(f"<b>{t}</b>", "body9", x, top - 190, colw - 10)
+            self.para(b, "body9", x, top - 208, colw - 10)
+        self.blue_strip(174, "FROM THE MESSAGE", "Authority is mostly exercised through words. Guard the words, and guard the spirit carrying them.", 76)
 
         # 12 divider 03
         self.divider("03", "Submission<br/>From the Heart", "Authority has been defined. Now the teaching moves from the mind to the heart, where true submission is born.")
@@ -621,13 +621,13 @@ class Book:
             self.para(b, "body9", x, y - 22, colw)
         y -= 112
         y = self.para("Rightful authority must be known. Not every loud voice has been assigned to govern your life. When a believer recognises the place of each authority, honour becomes specific, practical and peaceful.", "body", MX, y, CW)
-        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 168, fade_bottom=54, clip="sweep")
+        self.img_cover(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 168)
         self.para('<font color="#62677c">A submitted generation still burns, still sings and still rejoices. The fire has simply learned to burn in the order of God.</font>', "small", MX, 76, CW)
 
         # 14 child story
         self.new_page()
         y = self.heading_block("3.3 Sitting outside, standing inside")
-        self.img_fade(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240, fade_bottom=54, clip="sweep")
+        self.img_cover(IMG("relevant", "kneeling-prayer.jpg"), MX, y - 240, CW, 240)
         y -= 260
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 6, CW)
@@ -642,7 +642,7 @@ class Book:
             self.para(b, "body9", x + 14, y - 34, colw - 28)
         y -= 112
         y = self.para("Submission is not weakness. It takes strength to bring the heart under God when pride wants a public victory.", "body", MX, y, CW)
-        self.blue_strip(196, "CARRY THIS", "<i>Kunyenyekea sio udhaifu.</i> Submission is not weakness. It is the strength of a heart that has been placed under God.", 78)
+        self.blue_strip(196, "FROM THE MESSAGE", "<i>Kunyenyekea sio udhaifu.</i> Submission is not weakness. It is the strength of a heart that has been placed under God.", 78)
 
         # 15 divider 04
         self.divider("04", "Under Authority<br/>Before In Authority", "The heart is willing. Scripture now shows why the submitted life can resist darkness and why Jesus is the pattern.")
@@ -669,13 +669,13 @@ class Book:
             yy -= 52
         y = yy - 18
         y = self.para("A person can only exercise authority to the measure in which that person is under authority. How a son honours his parents and how a daughter receives correction today will speak loudly when responsibility comes tomorrow.", "body", MX, y, CW)
-        self.img_feather(IMG("relevant", "kneeling-prayer.jpg"), MX, 92, CW, 168, 24)
+        self.img_cover(IMG("relevant", "kneeling-prayer.jpg"), MX, 92, CW, 168)
         self.para('<font color="#62677c">The formed posture is learned on the knees before it is ever seen on a platform.</font>', "small", MX, 76, CW)
 
         # 17 quotes
         self.new_page()
         y = self.heading_block("4.2 Reflections from the message")
-        self.img_fade(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200, fade_bottom=50, clip="sweep")
+        self.img_cover(IMG("relevant", "prayer-hands.jpg"), MX, y - 200, CW, 200)
         y -= 220
         c.setFillColor(BLUE); c.rect(MX, y - 38, CW, 38, stroke=0, fill=1)
         self.para('<font color="white">These are not decorative lines. They are handles for carrying the teaching through the week.</font>', "white", MX + 16, y - 12, CW - 32)
@@ -684,9 +684,9 @@ class Book:
                   ("<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>", IMG("relevant", "open-door.jpg")),
                   ("You can only exercise authority to the extent that you are under authority.", IMG("relevant", "mountain-path.jpg"))]
         for q, path in quotes:
-            self.para(q, "quote", MX + 18, y - 16, CW - 190)
+            self.para(q, "quote", MX + 18, y - 16, CW - 36)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 72, 200)
-            self.img_oval(path, MX + CW - 146, y - 100, 132, 92)
+            c.setFillColor(TEAL); c.rect(MX, y - 94, 4, 78, stroke=0, fill=1)
             self.rule_gradient(MX, y - 116, CW)
             y -= 124
 
@@ -699,8 +699,8 @@ class Book:
         y = self.para("The sons of Sceva tried to use the name of Jesus as a formula. The evil spirit answered with a question that still exposes empty religion. Jesus was known, and Paul was known, yet the men themselves were unknown in that realm. <i>Yesu anajulikana, Paulo anajulikana, lakini wewe umesimama chini ya nani?</i> Words without submission could not carry the weight of that battle.", "body", MX, y - 4, CW)
         y = self.para("Satan also met boundaries around Job. He could touch only what God permitted. Darkness understands limits even when believers ignore them. James therefore gives the order of victory.", "body", MX, y - 6, CW)
         y = self.scripture("James 4:7", "Submit yourselves therefore to God. Resist the devil, and he will flee from you.", "<i>Kunyenyekea hutangulia, upinzani hufuata, na adui hukimbia.</i>", y - 8)
-        self.heart_check(y - 2, "Submit first, then resist", "Victory in this Kingdom begins on the knees. The heart that has bowed to God can stand against darkness without fear.", 84)
-        self.img_fade(IMG("relevant", "doorway-light.jpg"), MX, 66, CW, 118, fade_top=56, clip="sweep")
+        self.heart_check(y - 2, "Submit first, then resist", "The sons of Sceva spoke words without submission, and darkness answered them. Jesus I know, and Paul I know, but who are you?", 84)
+        self.img_cover(IMG("relevant", "doorway-light.jpg"), MX, 66, CW, 118)
 
         # 19 divider 05
         self.divider("05", "Those Who Submitted<br/>and Rose", "The pattern becomes people. Samuel, Joseph, Ruth and David walked this road, while others fell through rebellion.")
@@ -727,8 +727,8 @@ class Book:
             yy -= 44
         y = yy - 16
         y = self.para("Rebellion rarely introduces itself honestly. In Eden it came as a suggestion. With Miriam and Aaron it came through facts about the marriage of Moses, yet the issue before God was their handling of His appointed servant. With Korah it sounded spiritual, as if every voice carried the same placement.", "body", MX, y, CW)
-        self.blue_strip(y - 14, "CHOOSE YOUR ROAD", "Two roads are open before every young believer, and the fruit of each road is already written in Scripture.", 72)
-        self.img_fade(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150, fade_bottom=48, clip="sweep")
+        self.blue_strip(y - 14, "FROM THE MESSAGE", "Samuel, Joseph, Ruth and David submitted and rose. Miriam, Aaron and Korah rebelled, and the earth opened beneath them.", 72)
+        self.img_cover(IMG("relevant", "worship-youth.jpg"), MX, 92, CW, 150)
 
         # 21 sermon quotes
         self.new_page()
@@ -738,12 +738,12 @@ class Book:
                  ("<i>Chagua shule ya ufalme wa nuru, na ukataa kiburi kinachojificha ndani ya sauti ya kawaida.</i>", IMG("relevant", "worship-youth.jpg")),
                  ("<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i>", IMG("relevant", "doorway-light.jpg"))]
         for q, path in cards:
-            self.para(q, "quote", MX + 18, y - 16, CW - 190)
+            self.para(q, "quote", MX + 18, y - 16, CW - 36)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 84, 220)
-            self.img_oval(path, MX + CW - 146, y - 108, 132, 102)
+            c.setFillColor(TEAL); c.rect(MX, y - 106, 4, 90, stroke=0, fill=1)
             self.rule_gradient(MX, y - 126, CW)
             y -= 134
-        self.blue_strip(212, "CARRY THESE LINES HOME", "Read one line aloud each morning this week, and let the line search the heart before the day begins.", 76)
+        self.blue_strip(212, "FROM THE MESSAGE", "<i>Hakuna mamlaka ila ile imetoka kwa Mungu.</i> There is no authority except that which has come from God.", 76)
 
         # 22 Jesus pattern
         self.new_page()
@@ -760,8 +760,8 @@ class Book:
         for item in watch:
             self.para(item, "body9", MX + 16, y - 2, CW - 16)
             c.setFillColor(CYAN); c.rect(MX, y - 13, 6, 6, stroke=0, fill=1); y -= 24
-        self.heart_check(y - 18, "The hidden season is not a wasted season", "God hides the vessel while He forms the vessel. Stay faithful where you are planted, and let the forming finish its work.", 88)
-        self.img_fade(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150, fade_bottom=48, clip="sweep")
+        self.heart_check(y - 18, "Submission is the pathway to exaltation", "He humbled Himself and became obedient unto death, even the death of the cross. Wherefore God also hath highly exalted Him.", 88)
+        self.img_cover(IMG("relevant", "shepherd.jpg"), MX, 66, CW, 150)
 
         # 23 divider 06
         self.divider("06", "Recognise, Honour<br/>and Carry", "The teaching now comes home to parents, church, school, work and nation, and ends with seven days of practice.")
@@ -788,7 +788,7 @@ class Book:
             self.rule_gradient(x + 52, top - 18, (CW - 26) / 2 - 52)
             self.para(f"<b>{t}</b>", "body9", x, top - 28, (CW - 26) / 2)
             self.para(b, "body9", x, top - 46, (CW - 26) / 2)
-        self.heart_check(276, "Which of the five is God asking of you first?", "Do not try to carry all five in one day. Begin with the one the Holy Spirit keeps bringing back to your heart, and obey it fully.", 84)
+        self.heart_check(276, "Only God receives unlimited obedience", "A believer may decline what God has forbidden, yet the decline must carry honour, as Daniel purposed in his heart in Babylon.", 84)
         self.blue_strip(176, "THE DECLARATION", "<i>Niko chini ya mamlaka.</i> My heart recognises what God has placed over me, and my submission will be willing.", 78)
         self.footer()
 

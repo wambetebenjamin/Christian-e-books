@@ -56,3 +56,14 @@
 .cover-photo img{height:300px}
 .cover-author{padding-top:24px;padding-bottom:30px}
 .cover-author strong{font-size:23px}
+
+/* Calm publishing treatment: plain photographs, aligned captions, no effects */
+.wide-photo{border-radius:0;-webkit-mask-image:none;mask-image:none;box-shadow:none}
+.summary-grid>img{border-radius:0;clip-path:none;box-shadow:none}
+.photo-grid figure{background:transparent}
+.photo-grid img{border-radius:0}
+.photo-grid figcaption{padding:18px 0 0}
+.quote-list section{grid-template-columns:1fr}
+.quote-list section img{display:none}
+.scripture-card,.field-guide,.declaration,.practice-page,.blue-band,.compare-table section{border-radius:0}
+.closing>img{border-radius:0;box-shadow:none;-webkit-mask-image:none;mask-image:none}
