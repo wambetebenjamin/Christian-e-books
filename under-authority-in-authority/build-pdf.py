@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build the A4 PDF replica edition of Under Authority, In Authority.
 
-Design language replicated from the supplied file: topic nice.pdf
 Royal blue gradient, sweeping cyan to lime ribbons, numbered items,
 gradient rules, photo grids, light lavender cards and blue divider pages.
 
@@ -19,7 +18,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph
 from reportlab.pdfgen import canvas
 import tempfile
-from PIL import Image as PILImage, ImageDraw, ImageFilter
+from PIL import Image as PILImage, ImageDraw, ImageFilter, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "Under-Authority-In-Authority-CHRISCO-Youth-Aflame.pdf")
@@ -100,17 +99,60 @@ class Book:
                 c.setStrokeColor(col); c.setLineWidth(lw); c.circle(cx, cy, r, stroke=1, fill=0)
         c.restoreState()
 
-    def img_cover(self, path, x, y, w, h, bg="white", feather=26):
-        """A photograph with feathered edges. The picture melts softly into
-        the page on all four sides. There is no card, no border, no rounded
-        corner and no hard rectangle edge, and the picture is never warped."""
+    def img_cover(self, path, x, y, w, h, bg="white", feather=26, treatment="feather"):
+        """One photograph, one lively edge. Treatments rotate through the book:
+        feather, fade_bottom, fade_top_bottom, fade_lr, vignette and diagonal.
+        All are soft fades into the page. No card, no border, no hard edge,
+        and the photograph itself is never warped or distorted."""
         im, tw, th = self._rgba_cover(path, w, h)
-        f = int(feather * 2)
-        mask = PILImage.new("L", (tw, th), 0)
-        ImageDraw.Draw(mask).rectangle([f, f, tw - f, th - f], fill=255)
-        im.putalpha(mask.filter(ImageFilter.GaussianBlur(f / 2)))
+        mask = PILImage.new("L", (tw, th), 255)
+        dr = ImageDraw.Draw(mask)
+        if treatment == "feather":
+            f = int(feather * 2)
+            mask = PILImage.new("L", (tw, th), 0)
+            ImageDraw.Draw(mask).rectangle([f, f, tw - f, th - f], fill=255)
+            mask = mask.filter(ImageFilter.GaussianBlur(f / 2))
+        elif treatment == "fade_bottom":
+            f = int(th * 0.45)
+            for i in range(f):
+                dr.line([(0, th - 1 - i), (tw, th - 1 - i)], fill=int(255 * i / f))
+        elif treatment == "fade_top_bottom":
+            f = int(th * 0.34)
+            for i in range(f):
+                dr.line([(0, i), (tw, i)], fill=int(255 * i / f))
+                dr.line([(0, th - 1 - i), (tw, th - 1 - i)], fill=int(255 * i / f))
+        elif treatment == "fade_lr":
+            f = int(tw * 0.22)
+            for i in range(f):
+                v = int(255 * i / f)
+                dr.line([(i, 0), (i, th)], fill=v)
+                dr.line([(tw - 1 - i, 0), (tw - 1 - i, th)], fill=v)
+        elif treatment == "vignette":
+            mask = PILImage.new("L", (tw, th), 0)
+            pad = int(min(tw, th) * 0.06)
+            ImageDraw.Draw(mask).ellipse([pad, pad, tw - pad, th - pad], fill=255)
+            mask = mask.filter(ImageFilter.GaussianBlur(int(min(tw, th) * 0.085)))
+        elif treatment == "diagonal":
+            grad = PILImage.new("L", (tw, th), 0)
+            gd = ImageDraw.Draw(grad)
+            for i in range(tw):
+                gd.line([(i, 0), (i, th)], fill=int(105 + 150 * i / tw))
+            mask = grad.rotate(-16, resample=PILImage.BICUBIC)
+            soft = PILImage.new("L", (tw, th), 0)
+            f = int(feather * 2)
+            ImageDraw.Draw(soft).rectangle([f, f, tw - f, th - f], fill=255)
+            soft = soft.filter(ImageFilter.GaussianBlur(f / 2))
+            mask = PILImage.composite(mask, PILImage.new("L", (tw, th), 0), soft)
+        if treatment not in ("feather", "vignette"):
+            # soften any remaining straight edge so no treatment reads as a card
+            f = int(feather * 2)
+            edge = PILImage.new("L", (tw, th), 0)
+            ImageDraw.Draw(edge).rectangle([f, f, tw - f, th - f], fill=255)
+            edge = edge.filter(ImageFilter.GaussianBlur(f / 2))
+            mask = ImageChops.multiply(mask, edge)
+        im.putalpha(mask)
         im = self._flatten(im, x, y, w, h, bg)
-        key = f"fth{abs(hash((path, tw, th, feather, bg)))%999999}"
+        key = f"var{abs(hash((path, tw, th, feather, bg, treatment)))%999999}"
         self.c.drawImage(self._tmp_png(im, key), x, y, width=w, height=h, mask="auto")
 
     def _rgba_cover(self, path, w, h, scale=2):
@@ -288,8 +330,8 @@ class Book:
             y = self.para(text, "body", MX, y - 5, CW)
         return y - 20
 
-    def photo(self, path, y_top, h=180, bg="white"):
-        self.img_cover(path, MX, y_top - h, CW, h, bg=bg)
+    def photo(self, path, y_top, h=180, bg="white", treatment="feather"):
+        self.img_cover(path, MX, y_top - h, CW, h, bg=bg, treatment=treatment)
         return y_top - h - 20
 
     def content_head(self, title):
@@ -389,7 +431,7 @@ class Book:
         c.setFillColor(TEAL); c.rect(MX, y - 78, 4, 32, stroke=0, fill=1)
         self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture", MX + 18, y - 44, CW - 150)
         c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
-        self.img_cover(R("worship-congregation.jpg"), MX, 168, CW, 218, bg="pagegrad")
+        self.img_cover(R("worship-congregation.jpg"), MX, 168, CW, 218, bg="pagegrad", treatment="fade_top_bottom")
         c.setFillColor(white); c.setFont("Mont-Bold", 16)
         c.drawString(MX, 98, "Pastor Joel Karanja")
         self.rule_gradient(MX, 88, 130)
@@ -407,12 +449,12 @@ class Book:
         y = self.para("God is rescuing a generation, and the rescued will become answers in their own time. They will answer in their homes. They will answer in school, in church and in the life of the nation. <i>Kizazi hiki hakitaokolewa ili kibaki kimya. Kitasimama mahali pake na kubeba nuru ya Kristo kwa ujasiri.</i>", "body", MX, y - 6, CW)
         y = self.para("Such a generation must understand authority. A young person can be gifted and still be out of order. A voice can be strong and still lack permission. Every authority that truly stands has come from God, and every heart that learns to stand under God will know how to carry what God entrusts to it.", "body", MX, y - 8, CW)
         y = self.para("The message follows Scripture from Eden to the early church. It begins with God who rules. It comes to Jesus who submitted. It then calls every believer to recognise rightful authority, to submit from the heart and to carry authority with humility. <i>Moyo unaojua kunyenyekea leo ndio moyo unaoweza kuaminiwa kesho.</i> Today the heart learns. Tomorrow the hand may lead.", "body", MX, y - 8, CW)
-        self.photo(R("bible-study.jpg"), y - 18, 250)
+        self.photo(R("bible-study.jpg"), y - 18, 250, treatment="feather")
 
         # 3 KEY OUTCOMES
         self.new_page()
         y = H - 74
-        y = self.photo(R("worship-youth.jpg"), y, 200)
+        y = self.photo(R("worship-youth.jpg"), y, 200, treatment="fade_bottom")
         y = self.para("WHAT THIS BOOK WILL BUILD", "label", MX, y, CW)
         y = self.para("Key Outcomes", "h_sec", MX, y - 4, CW)
         outcomes = [
@@ -450,7 +492,7 @@ class Book:
 
         # 6 THE GATE AND THE WATCHMAN
         y = self.content_head("1.1 The gate and the watchman")
-        y = self.photo(R("Jerusalem-gate.jpg"), y - 8, 245)
+        y = self.photo(R("Jerusalem-gate.jpg"), y - 8, 245, treatment="vignette")
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y, CW)
         y = self.para("God is raising a generation that will be answers, and answers must be aligned. Talent can open a room and character can keep a room, yet submission gives a life its rightful place under God. The young person who refuses every covering will struggle to carry weight later. The one who learns well under authority is being prepared in secret.", "body", MX, y - 8, CW)
         y = self.open_block(y - 14, "FROM THE MESSAGE", "Strength is seen in order", "The watchman does not begin by commanding. He begins by submitting, and the city is guarded by a man whose own heart is governed first.")
@@ -527,7 +569,7 @@ class Book:
         y = self.item("<i>Hatua</i> 2: Man receives", "Humanity receives a delegated trust, and every person answers to God for the use of that trust.", y)
         y = self.item("<i>Hatua</i> 3: The heart submits", "The believer learns willing obedience under rightful covering, at home, at church, at school, at work and in the nation.", y)
         y = self.item("<i>Hatua</i> 4: The servant leads", "The submitted life carries authority with humility, and its words build, guide and heal.", y)
-        self.photo(R("mountain-path.jpg"), y - 10, 185)
+        self.photo(R("mountain-path.jpg"), y - 10, 185, treatment="diagonal")
 
         # 17 DIVIDER 03
         self.divider("03", "Submission<br/>From the Heart", "Authority has been defined. Now the teaching moves from the mind to the heart, where true submission is born.")
@@ -558,7 +600,7 @@ class Book:
         # 21 SITTING OUTSIDE, STANDING INSIDE
         self.new_page()
         y = self.heading_block("3.4 Sitting outside, standing inside")
-        y = self.photo(R("kneeling-prayer.jpg"), y - 4, 225)
+        y = self.photo(R("kneeling-prayer.jpg"), y - 4, 225, treatment="fade_lr")
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 8, CW)
         y = self.item("The body, the mouth, the heart", "The body can be present while the heart is far away. The mouth can say yes while carrying a hidden complaint. The heart is the place where true submission is born, and the heart is where God is working first.", y - 6)
@@ -596,7 +638,7 @@ class Book:
         y = self.para("The sons of Sceva tried to use the name of Jesus as a formula. The evil spirit answered with a question that still exposes empty religion. Jesus was known, and Paul was known, yet the men themselves were unknown in that realm. <i>Yesu anajulikana, Paulo anajulikana, lakini wewe umesimama chini ya nani?</i> Words without submission could not carry the weight of that battle.", "body", MX, y - 6, CW)
         y = self.para("Satan also met boundaries around Job. He could touch only what God permitted. Darkness understands limits even when believers ignore them. James therefore gives the order of victory.", "body", MX, y - 8, CW)
         y = self.scripture("James 4:7", "Submit yourselves therefore to God. Resist the devil, and he will flee from you.", "<i>Kunyenyekea hutangulia, upinzani hufuata, na adui hukimbia.</i>", y - 12)
-        self.photo(R("doorway-light.jpg"), y - 8, 180)
+        self.photo(R("doorway-light.jpg"), y - 8, 180, treatment="feather")
 
         # 27 REFLECTIONS FROM THE MESSAGE
         self.new_page()
@@ -651,7 +693,7 @@ class Book:
         for entry in watch:
             self.para(entry, "body9", MX + 16, yy - 2, CW - 16)
             c.setFillColor(CYAN); c.rect(MX, yy - 13, 6, 6, stroke=0, fill=1); yy -= 24
-        self.photo(R("shepherd.jpg"), yy - 12, 165)
+        self.photo(R("shepherd.jpg"), yy - 12, 165, treatment="fade_top_bottom")
 
         # 33 DIVIDER 06
         self.divider("06", "Recognise, Honour<br/>and Carry", "The teaching now comes home to parents, church, school, work and nation, and ends with seven days of practice.")
@@ -720,9 +762,8 @@ class Book:
         self.para('<font color="#aeb8ff">Under CHRISCO Fellowship of Churches Worldwide</font>', "small", MX, y - 16, 220)
         self.para('<font color="white">Pastor Joel Karanja</font>', "white", MX + 300, y, 180)
         self.para('<font color="#aeb8ff">CHRISCO NYABOKEKI Youth Camp<br/>Litein Senior School, Kericho County</font>', "small", MX + 300, y - 16, 180)
-        c.setFillColor(white); c.rect(0, 0, W, 54, stroke=0, fill=1)
-        self.para('<font color="#62677c">This book was developed from the sermon notes and spoken camp message of Pastor Joel Karanja. Scripture quotations are short quotations for teaching. Pictures and design language replicate the supplied file named topic nice.pdf.</font>', "small", MX, 44, CW - 130)
-        c.setFillColor(INK); c.setFont("Mont-Bold", 7.5); c.drawRightString(W - MX, 24, "1 December 2026")
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
+        c.drawCentredString(W / 2, 30, "1 DECEMBER 2026")
 
         self.c.save()
         print(f"Built {OUT} with {self.page} pages, {os.path.getsize(OUT)} bytes")
