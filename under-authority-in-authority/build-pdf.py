@@ -353,14 +353,14 @@ class Book:
         """Sermon content as open flowing text. No box, no card, no panel.
         A small label, a bold line, the text, and room to breathe."""
         c = self.c
-        yy = self.para(f'<font color="#2e3bd8"><b>{label}</b></font>', "label", MX, y_top, CW)
+        yy = self.para(f'<font color="#2e3bd8"><b>{label}</b></font>', "label", MX, y_top, CW) if label else y_top
         if title:
             yy = self.para(f"<b>{title}</b>", "body9", MX, yy - 6, CW)
         yy = self.para(text, "body9", MX, yy - 4, CW)
         return yy - 34
 
     def heart_check(self, y_top, title, text, h=88):
-        return self.open_block(y_top, "FROM THE MESSAGE", title, text)
+        return self.open_block(y_top, "", title, text)
 
     def blue_strip(self, y_top, title, text, h=84):
         return self.open_block(y_top, title, "", text)
@@ -482,7 +482,7 @@ class Book:
         c.setFillColor(white); c.setFont("Mont-Bold", 9)
         c.drawRightString(W - MX, 68, "1 DECEMBER 2026")
         c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
-        c.drawRightString(W - MX, 52, "CHRISCO Fellowship of Churches Worldwide")
+        c.drawRightString(W - MX, 52, "CHRISCO Fellowship of Churches International")
 
         # 2 OPENING SUMMARY: one thought, flowing
         self.new_page()
@@ -536,7 +536,7 @@ class Book:
         y = self.photo(R("Jerusalem-gate.jpg"), y - 8, 320, treatment="vignette")
         y = self.para("There is a gate in this teaching, and there is a watchman standing at the gate. The watchman does not begin by commanding the city. He begins by honouring the authority that placed him there. <i>Kama mlinzi wa lango, kwanza anasimama chini ya utaratibu wa lango. Ndipo anaaminiwa kulinda lango hilo.</i> His strength is not seen in noise. His strength is seen in order.", "body", MX, y, CW)
         y = self.para("God is raising a generation that will be answers, and answers must be aligned. Talent can open a room and character can keep a room, yet submission gives a life its rightful place under God. The young person who refuses every covering will struggle to carry weight later. The one who learns well under authority is being prepared in secret.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "Strength is seen in order", "The watchman does not begin by commanding. He begins by submitting, and the city is guarded by a man whose own heart is governed first.")
+        y = self.open_block(y - 14, "", "Strength is seen in order", "The watchman does not begin by commanding. He begins by submitting, and the city is guarded by a man whose own heart is governed first.")
 
         # 7 WHY THIS MATTERS NOW
         y = self.content_head("1.2 Why this matters now")
@@ -544,7 +544,7 @@ class Book:
         y = self.para("Joseph served in a house and then in a prison. Samuel slept near the ark while learning the voice of God. David returned to the sheep after the oil had touched his head. None of these seasons was wasted, and none of them was public. God was forming the heart before He trusted the hand.", "body", MX, y - 8, CW)
         y = self.para("First God forms. The hidden season teaches the heart to hear, to wait and to obey. Then God aligns. Rightful authority gives covering, correction and direction. Then God entrusts. The submitted heart can serve people without pride, because pride was dealt with in the hidden place.", "body", MX, y - 8, CW)
         y = self.para("<i>Mungu hafanyi haraka ya kumtuma mtu ambaye bado hajafundishwa kukaa chini yake.</i> The seasons of being under are not wasted seasons. They are the workshop of authority.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 16, "FROM THE MESSAGE", "<i>Kunyenyekea sio udhaifu</i>", "Submission is not weakness. God does not look only at the action. He looks at the attitude of the heart with which the action is carried.")
+        y = self.open_block(y - 16, "", "<i>Kunyenyekea sio udhaifu</i>", "Submission is not weakness. God does not look only at the action. He looks at the attitude of the heart with which the action is carried.")
         self.photo(R("worship-hands-back.jpg"), y - 10, 285, treatment="feather")
 
         # 8 FOUNDATION SCRIPTURE
@@ -570,12 +570,13 @@ class Book:
 
         # 11 DETAILS
         y = self.content_head("2.1 Details")
-        details = [("Title", "Under Authority, In Authority"), ("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Date", "1 December 2026"), ("Format", "Camp teaching with Scripture, illustration and response"), ("Brand", "CHRISCO Youth Aflame")]
+        details = [("Title", "Under Authority, In Authority"), ("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Date", "1 December 2026"), ("Format", "Camp teaching with Scripture, illustration and response"), ("Minister", "Pastor Joel Karanja"), ("Prepared by", "CHRISCO Youth Aflame")]
+        y -= 8
         for label, val in details:
             self.para(f'<font color="#2e3bd8"><b>{label}</b></font>', "body9", MX, y, 92)
             self.para(val, "body9", MX + 104, y, CW - 104)
             y -= 36
-        y = self.para("The message was preached by Pastor Joel Karanja under CHRISCO Youth Aflame, part of CHRISCO Fellowship of Churches Worldwide.", "body", MX, y - 10, CW)
+        y = self.para("The message in this book was preached by Pastor Joel Karanja, the invited minister at the camp. This book was prepared by CHRISCO Youth Aflame, under CHRISCO Fellowship of Churches International.", "body", MX, y - 10, CW)
         y = self.para("The teaching carries the voice of the pulpit and the language of the people. English carries the explanation, and <i>Kiswahili huingia kama pumzi ya nyumbani, kikibeba hisia za moyo na uzito wa funzo.</i>", "body", MX, y - 8, CW)
         self.photo(R("pastor-preaching.jpg"), y - 12, 300, treatment="fade_bottom")
 
@@ -584,7 +585,7 @@ class Book:
         y = self.item("Authority", "Authority is the right to lead, the right to decide and the right to act, and that right is given by one who is higher. <i>Mamlaka haizaliwi ndani ya kiburi cha mtu. Hupewa, hubebwa kwa uaminifu na itatolewa hesabu mbele za Mungu.</i> We do not appoint ourselves into places God has not given us.", y - 4)
         y = self.item("Power", "Power is ability. A person may have strength, skill, money, knowledge or a voice that carries far. Ability alone does not create permission. Ability becomes safe and fruitful only when it moves under authority.", y)
         y = self.para("Put the two together and the foundation is settled. Power asks, can I do it. Authority asks, may I do it. The Kingdom blesses the second question, because the second question honours the Giver. A generation that learns to ask may I before can I will carry gifts without being destroyed by them.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "There is no authority except from God", "<i>Hakuna mamlaka ila ile imetoka kwa Mungu.</i> God gives kingdoms to whom He wills, and no leader rules without Him allowing it.")
+        y = self.open_block(y - 14, "", "There is no authority except from God", "<i>Hakuna mamlaka ila ile imetoka kwa Mungu.</i> God gives kingdoms to whom He wills, and no leader rules without Him allowing it.")
         self.photo(R("soldiers-line.jpg"), y - 10, 235, treatment="feather")
 
         # 13 DELEGATION AND SPIRITUAL AUTHORITY
@@ -601,7 +602,7 @@ class Book:
         y = self.para("<i>Askari hajasukuma gari, lakini mkono wake umebeba sauti ya serikali.</i> People respond to the office standing behind the person. The hand is small, but the authority behind the hand is great. Even where the light shows one thing, traffic can move in order when the officer gives direction, because an authorised voice is governing that place.", "body", MX, y - 8, CW)
         y = self.para("This is the difference the message keeps returning to. The officer has little power in his own body, yet he carries great authority in his office. Another man may have great power in his body and no authority at all on that road. Heaven honours the same order.", "body", MX, y - 8, CW)
         y = self.para("An authorised voice does not need to shout. Shouting is often the sound of a person trying to manufacture what only placement can give. The officer is calm because the government is behind him. The believer who is truly under authority can also be calm, because heaven is behind the word.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "The raised hand", "Authority is recognised before it is resisted or obeyed. Learn to recognise the office God has placed over you, and honour it.")
+        y = self.open_block(y - 14, "", "The raised hand", "Authority is recognised before it is resisted or obeyed. Learn to recognise the office God has placed over you, and honour it.")
         self.photo(R("traffic-officer.jpg"), y - 10, 285, treatment="fade_top_bottom")
 
         # 15 THE THIEF AND THE PREACHER
@@ -646,7 +647,7 @@ class Book:
         y = self.para("Where willingness is absent, an instruction may still be enforced, yet enforcement is costly and the heart learns slowly. A willing heart travels lighter. It hears correction without suspicion. It learns faster, and it carries peace into rooms where a forced heart carries argument.", "body", MX, y - 8, CW)
         y = self.para("Submission is not weakness. It takes strength to bring the heart under God when pride wants a public victory. It takes maturity to honour an imperfect leader while still loving truth. It takes faith to believe that God sees the hidden posture and rewards in His time.", "body", MX, y - 8, CW)
         y = self.para("A submitted generation is not a dull generation. Joy remains. Fire remains. Song remains. The difference is that fire now burns in order, and zeal has learned to listen before it leaps.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "Fire in order", "<i>Moto ukiwa chini ya Mungu, huangaza bila kuchoma nyumba.</i> A submitted generation still burns. The fire has simply learned to burn in the order of God.")
+        y = self.open_block(y - 14, "", "Fire in order", "<i>Moto ukiwa chini ya Mungu, huangaza bila kuchoma nyumba.</i> A submitted generation still burns. The fire has simply learned to burn in the order of God.")
         self.photo(R("woman-pew.jpg"), y - 10, 290, treatment="feather")
 
         # 21 SITTING OUTSIDE, STANDING INSIDE
@@ -676,7 +677,7 @@ class Book:
         y = self.para("There he waited and prayed, and he received instruction through Ananias. Authority that has met God learns to listen before it speaks.", "body", MX, y - 8, CW)
         y = self.para("Ananias had to submit as well. The Lord sent him to a man who had been arresting believers, and Ananias answered honestly, then he went. He laid hands on Saul, called him brother and watched the persecutor become a preacher. Two men met under one authority on that day, and the church received an apostle.", "body", MX, y - 8, CW)
         y = self.scripture("Acts 9:6", "Lord, what wilt thou have me to do?", "The question of a stopped man. Saul arrived with his own orders, and he left the road asking for the orders of Another.", y - 12)
-        y = self.open_block(y - 8, "FROM THE MESSAGE", "Led by the hand", "The man who came to bind others was led by the hand. God still leads strong people that way, until their strength has learned submission.")
+        y = self.open_block(y - 8, "", "Led by the hand", "The man who came to bind others was led by the hand. God still leads strong people that way, until their strength has learned submission.")
         self.photo(R("praying-together-crop.jpg"), y - 10, 250, treatment="diagonal")
 
         # 25 THE CENTURION
@@ -705,8 +706,7 @@ class Book:
                   "God does not look only at the action. He looks at the attitude of the heart with which the action is carried."]
         for q in quotes:
             self.para(q, "quote", MX + 18, y - 16, CW - 36)
-            self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 72, 220)
-            c.setFillColor(TEAL); c.rect(MX, y - 94, 4, 78, stroke=0, fill=1)
+            c.setFillColor(TEAL); c.rect(MX, y - 74, 4, 58, stroke=0, fill=1)
             y -= 124
 
         # 28 DIVIDER 05
@@ -725,7 +725,7 @@ class Book:
         y = self.item("Ruth", "Ruth followed Naomi, an empty and grieving mother in law, into an unknown land. She did not follow comfort. She followed covenant. Doors of destiny opened in a foreign field for a woman who chose loyalty over ease.", y - 4)
         y = self.item("David", "David refused to kill Saul, though Saul hunted him and though opportunity stood close. David honoured the anointing on Saul and waited for God to settle the throne. The hand that refused revenge in the cave was later trusted with a kingdom.", y)
         y = self.para("Ruth and David both refused a shortcut. Ruth could have returned to Moab, and David could have taken the throne by his own hand in the cave. Submission kept Ruth walking with Naomi, and submission kept the sword of David in its place. God settled both stories in His time.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "The submitted rise", "<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i> The heart that accepts teaching today is the heart that is trusted to lead tomorrow.")
+        y = self.open_block(y - 14, "", "The submitted rise", "<i>Moyo unaokubali kufundishwa leo ndio moyo unaoaminiwa kuongoza kesho.</i> The heart that accepts teaching today is the heart that is trusted to lead tomorrow.")
         self.photo(R("Ruth-field.jpg"), y - 10, 250, treatment="diagonal")
 
         # 31 WHEN REBELLION FOUND A VOICE
@@ -770,7 +770,7 @@ class Book:
         y = self.para("Daniel shows the posture of heaven. He purposed in his heart, approached the officer with respect and offered another path. The apostles refused to stop preaching, yet they did so without insult and without rebellion. Joseph ran from the wife of Potiphar because the request stood outside the word of God.", "body", MX, y - 8, CW)
         y = self.para("Daniel was a young man in a foreign palace, far from home and surrounded by pressure to eat, to bow and to become Babylonian. He purposed in his heart before the test arrived. Because the decision was settled in private, the refusal could be spoken in public without anger and without fear.", "body", MX, y - 8, CW)
         y = self.para("A believer may decline what God has forbidden. The decline must carry honour, clarity and courage. <i>Kukataa dhambi hakuhitaji dharau, na heshima haimaanishi kukubali kila amri.</i> The spirit of the refusal reveals the kingdom ruling the heart.", "body", MX, y - 8, CW)
-        y = self.open_block(y - 14, "FROM THE MESSAGE", "Only God", "God alone receives unlimited obedience. Every other authority is honoured within the boundary of His word.")
+        y = self.open_block(y - 14, "", "Only God", "God alone receives unlimited obedience. Every other authority is honoured within the boundary of His word.")
         self.photo(R("Daniel-study.jpg"), y - 10, 285, treatment="fade_bottom")
 
         # 36 SEVEN DAYS OF WALKING IT OUT
@@ -816,12 +816,14 @@ class Book:
         y = self.para("A Generation Rescued,<br/>A Generation Sent", "h_big", MX, H - 96, CW)
         y = self.para("Generation being rescued, the gate is not a place of shame. The gate is where watchmen are made. Submit at the gate, and in the time of God He will trust you with the keys of the city.", "white", MX, y - 14, CW)
         y = self.para("<i>Simama langoni kwa moyo ulionyenyekea. Bwana akikuinua, inuka ukiwa bado na moyo wa mtumishi.</i>", "scripture", MX, y - 8, CW)
-        y -= 22
+        y -= 18
+        self.img_cover(R("worship-congregation.jpg"), MX, y - 285, CW, 285, bg="pagegrad", treatment="fade_top_bottom")
+        y -= 315
         self.rule_gradient(MX, y, 150); y -= 28
         self.para('<font color="white"><b>CHRISCO Youth Aflame</b></font>', "white", MX, y, 220)
-        self.para('<font color="#aeb8ff">Under CHRISCO Fellowship of Churches Worldwide</font>', "small", MX, y - 16, 220)
+        self.para('<font color="#aeb8ff">Under CHRISCO Fellowship of Churches International</font>', "small", MX, y - 16, 220)
         self.para('<font color="white">Pastor Joel Karanja</font>', "white", MX + 300, y, 180)
-        self.para('<font color="#aeb8ff">CHRISCO NYABOKEKI Youth Camp<br/>Litein Senior School, Kericho County</font>', "small", MX + 300, y - 16, 180)
+        self.para('<font color="#aeb8ff">Invited minister of the message<br/>CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County</font>', "small", MX + 300, y - 16, 180)
         c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
         c.drawCentredString(W / 2, 30, "1 DECEMBER 2026")
 
