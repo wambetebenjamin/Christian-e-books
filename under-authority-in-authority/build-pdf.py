@@ -472,7 +472,7 @@ class Book:
         c.setFillColor(TEAL); c.rect(MX, y - 78, 4, 32, stroke=0, fill=1)
         self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture", MX + 18, y - 44, CW - 150)
         c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
-        self.img_cover(R("youth-worship-night.jpg"), MX, 168, CW, 218, bg="pagegrad", treatment="fade_top_bottom")
+        self.img_cover(R("cover-congregation.jpg"), MX, 168, CW, 218, bg="pagegrad", treatment="fade_top_bottom")
         c.setFillColor(white); c.setFont("Mont-Bold", 16)
         c.drawString(MX, 98, "Pastor Joel Karanja")
         self.rule_gradient(MX, 88, 130)
@@ -495,7 +495,7 @@ class Book:
         # 3 KEY OUTCOMES
         self.new_page()
         y = H - 74
-        y = self.photo(R("worship-joy.jpg"), y, 285, treatment="fade_bottom")
+        y = self.photo(R("camp-listening.jpg"), y, 285, treatment="fade_bottom")
         y = self.para("WHAT THIS BOOK WILL BUILD", "label", MX, y, CW)
         y = self.para("Key Outcomes", "h_sec", MX, y - 4, CW)
         outcomes = [
@@ -652,7 +652,7 @@ class Book:
         # 21 SITTING OUTSIDE, STANDING INSIDE
         self.new_page()
         y = self.heading_block("3.4 Sitting outside, standing inside")
-        y = self.photo(R("worship-woman.jpg"), y - 4, 300, treatment="fade_top_bottom")
+        y = self.photo(R("seated-congregation.jpg"), y - 4, 300, treatment="fade_top_bottom")
         y = self.para("A small child grew tired of being told to sit. Father said sit, mother said sit, and at last the body came down. Then the child announced that the inside was still standing. The room may have laughed, yet heaven teaches us through the sentence. The body had obeyed, while the heart was still arguing.", "body", MX, y, CW)
         y = self.para("Many believers know that address. The feet stand in the choir, the hands serve at church and the mouth says yes, yet inside there is a long complaint. <i>Mbona mimi, mbona hapa, mbona sasa?</i> God looks deeper than movement. He receives the spirit in which a thing is done. Submission begins when the inner argument bows.", "body", MX, y - 8, CW)
         y = self.item("The body, the mouth, the heart", "The body can be present while the heart is far away. The mouth can say yes while carrying a hidden complaint. The heart is the place where true submission is born, and the heart is where God is working first.", y - 6)
