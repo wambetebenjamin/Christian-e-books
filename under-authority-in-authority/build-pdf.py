@@ -545,7 +545,7 @@ class Book:
         y = self.para("First God forms. The hidden season teaches the heart to hear, to wait and to obey. Then God aligns. Rightful authority gives covering, correction and direction. Then God entrusts. The submitted heart can serve people without pride, because pride was dealt with in the hidden place.", "body", MX, y - 8, CW)
         y = self.para("<i>Mungu hafanyi haraka ya kumtuma mtu ambaye bado hajafundishwa kukaa chini yake.</i> The seasons of being under are not wasted seasons. They are the workshop of authority.", "body", MX, y - 8, CW)
         y = self.open_block(y - 16, "FROM THE MESSAGE", "<i>Kunyenyekea sio udhaifu</i>", "Submission is not weakness. God does not look only at the action. He looks at the attitude of the heart with which the action is carried.")
-        self.photo(R("camp-youth.jpg"), y - 10, 285, treatment="feather")
+        self.photo(R("worship-hands-back.jpg"), y - 10, 285, treatment="feather")
 
         # 8 FOUNDATION SCRIPTURE
         y = self.content_head("1.3 The foundation Scripture")
@@ -553,7 +553,7 @@ class Book:
         y = self.para("If every true authority has come from God, then the response to authority is never a small matter. Resistance does not stop with the visible person. Honour does not stop there either. Both travel upward to the throne that gave the placement.", "body", MX, y, CW)
         y = self.para("This is why the teaching begins with God and not with man. Before we speak about pastors, parents, teachers or rulers, we must settle the source. When the source is settled, the heart can rest, and obedience stops being a contest of personalities.", "body", MX, y - 8, CW)
         y = self.scripture("Daniel 2:21", "He removeth kings, and setteth up kings: he giveth wisdom unto the wise, and knowledge to them that know understanding.", "<i>Mungu ndiye anayenyanyua na kushusha. Hakuna kiti kinachosimama nje ya mkono wake.</i>", y - 12)
-        self.photo(R("bible-group.jpg"), y - 10, 260, treatment="diagonal")
+        self.photo(R("study-group.jpg"), y - 10, 260, treatment="diagonal")
 
         # 9 HOW TO READ THIS BOOK
         y = self.content_head("1.4 How to read this book")
@@ -577,7 +577,7 @@ class Book:
             y -= 36
         y = self.para("The message was preached by Pastor Joel Karanja under CHRISCO Youth Aflame, part of CHRISCO Fellowship of Churches Worldwide.", "body", MX, y - 10, CW)
         y = self.para("The teaching carries the voice of the pulpit and the language of the people. English carries the explanation, and <i>Kiswahili huingia kama pumzi ya nyumbani, kikibeba hisia za moyo na uzito wa funzo.</i>", "body", MX, y - 8, CW)
-        self.photo(R("pastor-teaching.jpg"), y - 12, 300, treatment="fade_bottom")
+        self.photo(R("pastor-preaching.jpg"), y - 12, 300, treatment="fade_bottom")
 
         # 12 AUTHORITY AND POWER
         y = self.content_head("2.2 Authority and power")
@@ -610,7 +610,7 @@ class Book:
         y = self.item("The preacher at the meeting", "Pastor Joel Karanja had a voice to preach, yet he stood to preach because permission had been given for that assignment. He did the work God had assigned, and he honoured the order through which the assignment came.", y)
         y = self.para("Singers who had been leading made room when the one coordinating the meeting stood. Authority that is recognised rests at peace. Every person can serve, and serve well, in the place God has assigned.", "body", MX, y - 6, CW)
         y = self.para("<i>Neno linapopewa nafasi yake, moyo ulio chini ya utaratibu husema kwa amani.</i> When a word is given its rightful place, the heart under order speaks with peace. There is no striving to be seen, because the assignment itself is the honour.", "body", MX, y - 8, CW)
-        self.photo(R("preacher-pulpit.jpg"), y - 12, 285, treatment="diagonal")
+        self.photo(R("preacher-stole.jpg"), y - 12, 285, treatment="diagonal")
 
         # 16 THE JOURNEY OF THE MESSAGE
         y = self.content_head("2.6 The journey of the message")
@@ -638,7 +638,7 @@ class Book:
         y = self.item("<i>Kanisani</i>: at church", "Pastors and leaders watch over the flock and feed the people of God. Honour there is shown in listening, in gratitude and in prayer.", y)
         y = self.item("<i>Shuleni na kazini</i>: at school and at work", "Teachers and supervisors form discipline, excellence and character. Formation received well today becomes leadership carried well tomorrow.", y)
         y = self.item("<i>Taifani</i>: in the nation", "Lawful authority orders public life. The believer responds with prayer and honour, and with obedience that stops only where God has forbidden.", y)
-        self.photo(R("school-children.jpg"), y - 10, 235, treatment="feather")
+        self.photo(R("students-writing.jpg"), y - 10, 235, treatment="feather")
 
         # 20 WILLINGLY, NOT BY FORCE
         y = self.content_head("3.3 Willingly, not by force")
@@ -647,7 +647,7 @@ class Book:
         y = self.para("Submission is not weakness. It takes strength to bring the heart under God when pride wants a public victory. It takes maturity to honour an imperfect leader while still loving truth. It takes faith to believe that God sees the hidden posture and rewards in His time.", "body", MX, y - 8, CW)
         y = self.para("A submitted generation is not a dull generation. Joy remains. Fire remains. Song remains. The difference is that fire now burns in order, and zeal has learned to listen before it leaps.", "body", MX, y - 8, CW)
         y = self.open_block(y - 14, "FROM THE MESSAGE", "Fire in order", "<i>Moto ukiwa chini ya Mungu, huangaza bila kuchoma nyumba.</i> A submitted generation still burns. The fire has simply learned to burn in the order of God.")
-        self.photo(R("woman-prayer.jpg"), y - 10, 290, treatment="feather")
+        self.photo(R("woman-pew.jpg"), y - 10, 290, treatment="feather")
 
         # 21 SITTING OUTSIDE, STANDING INSIDE
         self.new_page()
@@ -718,7 +718,7 @@ class Book:
         y = self.item("Joseph", "Joseph submitted to his father, served Potiphar with excellence and remained faithful in prison. Each place looked lower than the dream, yet each place became a stair. The house taught him stewardship. The prison taught him endurance. The palace received a man already formed.", y)
         y = self.para("Samuel and Joseph both served in places they did not choose. Samuel did not choose the house of Eli, and Joseph did not choose the house of Potiphar or the prison. Neither man wasted the place. They served the place, and the place formed them for what was coming.", "body", MX, y - 8, CW)
         y = self.para("God hides the vessel while He forms the vessel. The hidden season is not a wasted season, and faithfulness in a low place is never lost in heaven.", "body", MX, y - 8, CW)
-        self.photo(R("serving-people.jpg"), y - 12, 295, treatment="feather")
+        self.photo(R("water-carriers.jpg"), y - 12, 295, treatment="feather")
 
         # 30 Ruth AND David
         y = self.content_head("5.2 Ruth and David")
@@ -762,7 +762,7 @@ class Book:
         y = self.item("<i>Kataa kwa heshima</i>: decline with honour", "Decline what God forbids in the manner of Daniel, with clarity and without rebellion. The refusal itself must carry the spirit of heaven.", y)
         y = self.item("<i>Hudumu kwa siri</i>: serve in secret", "Choose hidden service under another vision, and let God train the heart away from applause. Secret faithfulness is a school no platform can replace.", y)
         y = self.item("<i>Beba kwa unyenyekevu</i>: carry with humility", "When responsibility comes, serve people and remember that authority belongs to God. The one who remembers the Giver stays tender.", y)
-        self.photo(R("congregation-prayer.jpg"), y - 10, 190, treatment="feather")
+        self.photo(R("praying-pew.jpg"), y - 10, 190, treatment="feather")
 
         # 35 THE DANIEL WAY
         y = self.content_head("6.2 The Daniel way")
@@ -785,7 +785,7 @@ class Book:
                 ("<i>Siku</i> 7: Psalm 24", "Speak the declaration aloud at your gate.")]
         for head, body in days:
             y = self.item(head, body, y - 2)
-        self.photo(R("worship-prayer-face.jpg"), y - 2, 175, treatment="fade_bottom")
+        self.photo(R("praying-profile.jpg"), y - 2, 175, treatment="fade_bottom")
 
         # 37 FINAL NOTES AND THE DECLARATION
         y = self.content_head("6.4 Final notes")
