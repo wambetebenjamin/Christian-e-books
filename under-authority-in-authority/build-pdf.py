@@ -293,11 +293,9 @@ class Book:
         c.drawCentredString(W / 2 + 18, H - 30, "UNDER AUTHORITY, IN AUTHORITY")
         c.setFillColor(NAVY); c.setFont("Mont-Bold", 7)
         c.drawRightString(W - MX, H - 36, "PASTOR Joel KARANJA")
-        self.rule_gradient(MX, H - 48, CW)
 
     def footer(self, dark=False):
         c = self.c
-        if not dark: self.rule_gradient(MX, 48, CW)
         col = white if dark else MUTED
         c.setFillColor(col); c.setFont("Mont", 7.5)
         c.drawString(MX, 33, f"{self.page:02d}")
@@ -314,8 +312,7 @@ class Book:
         if title:
             yy = self.para(f"<b>{title}</b>", "body9", MX, yy - 6, CW)
         yy = self.para(text, "body9", MX, yy - 4, CW)
-        self.rule_gradient(MX, yy - 14, 120)
-        return yy - 38
+        return yy - 34
 
     def heart_check(self, y_top, title, text, h=88):
         return self.open_block(y_top, "FROM THE MESSAGE", title, text)
@@ -409,8 +406,7 @@ class Book:
 
     def scripture(self, ref, text, flow, y):
         """Scripture as an open passage with room around it, never boxed."""
-        self.rule_gradient(MX, y, 120)
-        yy = self.para(ref.upper(), "label", MX, y - 14, CW)
+        yy = self.para(ref.upper(), "label", MX, y - 6, CW)
         yy = self.para(text, "scripture_dark", MX, yy - 6, CW)
         if flow:
             yy = self.para(flow, "body", MX, yy - 6, CW)
@@ -482,7 +478,7 @@ class Book:
         for title, num in contents:
             self.para(f'<font color="white">{title}</font>', "body", MX, yy, CW - 70)
             c.setFillColor(white); c.setFont("Mont-Bold", 9); c.drawRightString(W - MX, yy - 12, num)
-            self.rule_gradient(MX, yy - 20, CW); yy -= 39
+            yy -= 42
         self.para('<font color="#aeb8ff">CHRISCO YOUTH AFLAME. UNDER CHRISCO FELLOWSHIP OF CHURCHES WORLDWIDE</font>', "small", MX, 78, CW)
         c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 6.4)
         c.drawCentredString(W / 2, 52, "Pastor Joel Karanja, CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County")
@@ -643,7 +639,7 @@ class Book:
         # 27 REFLECTIONS FROM THE MESSAGE
         self.new_page()
         y = self.heading_block("4.5 Reflections from the message")
-        y = self.para("These are not decorative lines. They are handles for carrying the teaching through the week.", "body", MX, y - 4, CW)
+        y = self.para("These sayings are handles for carrying the teaching through the week.", "body", MX, y - 4, CW)
         y -= 18
         quotes = ["He that can submit to authority can be given authority.",
                   "<i>Mungu huangalia mtazamo wa moyo kabla hajapima ukubwa wa huduma.</i>",
@@ -653,7 +649,6 @@ class Book:
             self.para(q, "quote", MX + 18, y - 16, CW - 36)
             self.para('<font color="#2e3bd8"><b>FROM THE CAMP MESSAGE</b></font>', "label", MX + 18, y - 72, 220)
             c.setFillColor(TEAL); c.rect(MX, y - 94, 4, 78, stroke=0, fill=1)
-            self.rule_gradient(MX, y - 116, CW)
             y -= 124
 
         # 28 DIVIDER 05
