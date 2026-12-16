@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build the A4 PDF replica edition of Under Authority, In Authority.
 
-Royal blue gradient, sweeping cyan to lime ribbons, numbered items,
-gradient rules, photo grids, light lavender cards and blue divider pages.
+Royal blue gradient, sweeping cyan to lime ribbons, blue divider
+pages, softly tinted reading pages carrying one quiet sermon
+silhouette for each chapter, and photographs with varied faded edges.
 
 Run with a venv that has reportlab and pillow:
     python build-pdf.py
@@ -41,6 +42,8 @@ BLUE = HexColor("#2e3bd8"); BLUE2 = HexColor("#1b238f"); NAVY = HexColor("#10175
 DEEP = HexColor("#0d145e"); CYAN = HexColor("#19aee0"); TEAL = HexColor("#27c2a8")
 LIME = HexColor("#b9e356"); INK = HexColor("#20243a"); MUTED = HexColor("#62677c")
 SOFT = HexColor("#eef0ff"); SOFT2 = HexColor("#e3e7ff"); LINEC = HexColor("#dfe2f2")
+PAGE_TINT = HexColor("#fbfcff"); PAGE_TINT_HEX = "#fbfcff"
+SILHOUETTES = {0: "book", 1: "flame", 2: "key", 3: "heart", 4: "gate", 5: "peaks", 6: "crown"}
 
 def style(name, **kw):
     base = dict(fontName="Mont", fontSize=9.2, leading=14.2, textColor=INK, alignment=TA_JUSTIFY)
@@ -70,6 +73,7 @@ class Book:
         self.c.setTitle("Under Authority, In Authority. Pastor Joel Karanja. CHRISCO Youth Aflame")
         self.c.setAuthor("Pastor Joel Karanja")
         self.page = 0
+        self.chapter = 0
 
     # ---------- drawing helpers ----------
     def grad_blue(self, dark_bottom=True):
@@ -182,7 +186,10 @@ class Book:
                 t = 1 - page_y / H
                 bd.line([(0, r), (tw, r)], fill=tuple(int(topc[i] + (botc[i] - topc[i]) * t) for i in range(3)))
         else:
-            base = PILImage.new("RGB", (tw, th), (255, 255, 255))
+            rgb = (255, 255, 255)
+            if isinstance(bg, str) and bg.startswith("#") and len(bg) == 7:
+                rgb = tuple(int(bg[i:i + 2], 16) for i in (1, 3, 5))
+            base = PILImage.new("RGB", (tw, th), rgb)
         return PILImage.alpha_composite(base.convert("RGBA"), im).convert("RGB")
 
     def _shape_path(self, x, y, w, h, kind, r=48, amp=13):
@@ -285,6 +292,106 @@ class Book:
     def img_oval(self, path, x, y, w, h):
         self._clipped(path, x, y, w, h, "oval")
 
+    def page_background(self):
+        """A softly tinted page. Faint ribbon arcs breathe out of one corner,
+        a low glow rests in the opposite corner, and the emblem of the chapter
+        sits quietly in the lower margin. Nothing touches the text."""
+        c = self.c
+        c.saveState()
+        c.setFillColor(PAGE_TINT); c.rect(0, 0, W, H, stroke=0, fill=1)
+        if self.page % 2:
+            gx, gy, ax, ay = -70, -50, W + 120, H + 150
+        else:
+            gx, gy, ax, ay = W + 70, H + 50, -120, -150
+        c.setFillColor(CYAN)
+        for i in range(7, 0, -1):
+            try: c.setFillAlpha(0.012)
+            except Exception: pass
+            c.circle(gx, gy, i * 42, stroke=0, fill=1)
+        for col, a, r, lw in [(BLUE2, 0.060, 210, 24), (BLUE, 0.055, 262, 21), (CYAN, 0.060, 314, 18)]:
+            c.setStrokeColor(col); c.setLineWidth(lw)
+            try: c.setStrokeAlpha(a)
+            except Exception: pass
+            c.circle(ax, ay, r, stroke=1, fill=0)
+        c.restoreState()
+        kind = SILHOUETTES.get(self.chapter)
+        if kind:
+            self.draw_silhouette(kind, W - 50, 96, 40, BLUE, 0.18)
+
+    def draw_silhouette(self, kind, x, y, s, color, alpha):
+        """One quiet sermon silhouette, drawn as a soft emblem in a unit box."""
+        c = self.c
+        c.saveState()
+        c.translate(x, y); c.scale(s, s)
+        c.setFillColor(color); c.setStrokeColor(color)
+        try:
+            c.setFillAlpha(alpha); c.setStrokeAlpha(alpha)
+        except Exception:
+            pass
+        if kind == "flame":
+            p = c.beginPath()
+            p.moveTo(0.52, 0.97)
+            p.curveTo(0.62, 0.74, 0.88, 0.56, 0.85, 0.33)
+            p.curveTo(0.82, 0.13, 0.67, 0.04, 0.50, 0.04)
+            p.curveTo(0.33, 0.04, 0.16, 0.16, 0.17, 0.38)
+            p.curveTo(0.18, 0.56, 0.31, 0.63, 0.37, 0.75)
+            p.curveTo(0.41, 0.85, 0.46, 0.93, 0.52, 0.97)
+            p.close(); c.drawPath(p, stroke=0, fill=1)
+        elif kind == "key":
+            c.translate(0.5, 0.5); c.rotate(-30); c.translate(-0.5, -0.5)
+            c.setLineWidth(0.085)
+            c.circle(0.28, 0.62, 0.15, stroke=1, fill=0)
+            p = c.beginPath()
+            p.rect(0.40, 0.575, 0.50, 0.09)
+            p.rect(0.71, 0.40, 0.075, 0.175)
+            p.rect(0.825, 0.45, 0.075, 0.125)
+            c.drawPath(p, stroke=0, fill=1)
+        elif kind == "heart":
+            p = c.beginPath()
+            p.moveTo(0.50, 0.08)
+            p.curveTo(0.35, 0.32, 0.10, 0.50, 0.10, 0.68)
+            p.curveTo(0.10, 0.86, 0.26, 0.96, 0.37, 0.88)
+            p.curveTo(0.44, 0.83, 0.48, 0.78, 0.50, 0.73)
+            p.curveTo(0.52, 0.78, 0.56, 0.83, 0.63, 0.88)
+            p.curveTo(0.74, 0.96, 0.90, 0.86, 0.90, 0.68)
+            p.curveTo(0.90, 0.50, 0.65, 0.32, 0.50, 0.08)
+            p.close(); c.drawPath(p, stroke=0, fill=1)
+        elif kind == "gate":
+            c.setLineWidth(0.13); c.setLineCap(1); c.setLineJoin(1)
+            p = c.beginPath()
+            p.moveTo(0.30, 0.05); p.lineTo(0.30, 0.58)
+            p.arc(0.30, 0.38, 0.70, 0.78, startAng=180, extent=180)
+            p.lineTo(0.70, 0.05)
+            c.drawPath(p, stroke=1, fill=0)
+        elif kind == "peaks":
+            c.circle(0.71, 0.73, 0.105, stroke=0, fill=1)
+            p = c.beginPath()
+            p.moveTo(0.05, 0.08); p.lineTo(0.36, 0.64); p.lineTo(0.59, 0.08); p.close()
+            p.moveTo(0.33, 0.08); p.lineTo(0.63, 0.50); p.lineTo(0.95, 0.08); p.close()
+            c.drawPath(p, stroke=0, fill=1)
+        elif kind == "crown":
+            p = c.beginPath()
+            p.moveTo(0.13, 0.34); p.lineTo(0.13, 0.68); p.lineTo(0.31, 0.48); p.lineTo(0.50, 0.74)
+            p.lineTo(0.69, 0.48); p.lineTo(0.87, 0.68); p.lineTo(0.87, 0.34); p.close()
+            p.rect(0.13, 0.14, 0.74, 0.14)
+            c.drawPath(p, stroke=0, fill=1)
+            for tx, ty in [(0.13, 0.735), (0.50, 0.795), (0.87, 0.735)]:
+                c.circle(tx, ty, 0.048, stroke=0, fill=1)
+        elif kind == "book":
+            p = c.beginPath()
+            p.moveTo(0.50, 0.70)
+            p.curveTo(0.36, 0.81, 0.20, 0.85, 0.07, 0.80)
+            p.lineTo(0.07, 0.24)
+            p.curveTo(0.22, 0.18, 0.38, 0.16, 0.50, 0.12)
+            p.close()
+            p.moveTo(0.50, 0.70)
+            p.curveTo(0.64, 0.81, 0.80, 0.85, 0.93, 0.80)
+            p.lineTo(0.93, 0.24)
+            p.curveTo(0.78, 0.18, 0.62, 0.16, 0.50, 0.12)
+            p.close()
+            c.drawPath(p, stroke=0, fill=1)
+        c.restoreState()
+
     def header(self):
         c = self.c
         c.setFillColor(BLUE); c.setFont("Mont-Bold", 7)
@@ -327,7 +434,7 @@ class Book:
             y = self.para(text, "body", MX, y - 5, CW)
         return y - 20
 
-    def photo(self, path, y_top, h=180, bg="white", treatment="feather"):
+    def photo(self, path, y_top, h=180, bg=PAGE_TINT_HEX, treatment="feather"):
         self.img_cover(path, MX, y_top - h, CW, h, bg=bg, treatment=treatment)
         return y_top - h - 20
 
@@ -363,11 +470,15 @@ class Book:
         if dark:
             self.grad_blue(); self.page_no(dark=True)
         else:
-            self.c.setFillColor(white); self.c.rect(0, 0, W, H, stroke=0, fill=1)
+            self.page_background()
             self.header(); self.footer()
 
     def divider(self, number, title_markup, storyline=""):
+        self.chapter = int(number)
         self.new_page(dark=True); self.ribbons(top=True, bottom=True)
+        kind = SILHOUETTES.get(self.chapter)
+        if kind:
+            self.draw_silhouette(kind, W - 214, 384, 180, white, 0.14)
         c = self.c
         y = H * 0.34
         y = self.para(number, "h_big", MX, y + 45, CW)
@@ -378,7 +489,7 @@ class Book:
     def heading_block(self, title):
         """Blue header band like 4.2 in template, white page below."""
         c = self.c
-        c.setFillColor(white); c.rect(0, 0, W, H, stroke=0, fill=1)
+        self.page_background()
         self._fill_shape(0, H - 104, W, 104, "bandwave", BLUE2, amp=9)
         self.ribbons(top=True)
         c.setFillColor(HexColor("#9ee7ff")); c.setFont("Mont-Bold", 7)
