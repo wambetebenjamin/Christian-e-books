@@ -60,6 +60,7 @@ ST = {
     "h_big": style("h_big", fontName="Mont-Bold", fontSize=40, leading=42, textColor=white, alignment=TA_LEFT),
     "h_cover": style("h_cover", fontName="Mont-Bold", fontSize=43, leading=45, textColor=white, alignment=TA_LEFT),
     "h_cover2": style("h_cover2", fontName="Mont-Bold", fontSize=55, leading=57, textColor=white, alignment=TA_LEFT),
+    "h_title2": style("h_title2", fontName="Mont-Bold", fontSize=36, leading=43, textColor=white, alignment=TA_LEFT),
     "label": style("label", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=BLUE),
     "labelw": style("labelw", fontName="Mont-Bold", fontSize=7.2, leading=9, textColor=HexColor("#9ee7ff")),
     "quote": style("quote", fontName="Mont-Italic", fontSize=11.5, leading=17.5, textColor=INK, alignment=TA_LEFT),
@@ -108,7 +109,7 @@ def ensure_paper_texture():
 class Book:
     def __init__(self):
         self.c = canvas.Canvas(OUT, pagesize=A4)
-        self.c.setTitle("Under Authority, In Authority. Pastor Joel Karanja. CHRISCO Youth Aflame")
+        self.c.setTitle("Understanding Spiritual Authority and Submission. Pastor Joel Karanja. CHRISCO Youth Aflame")
         self.c.setAuthor("Pastor Joel Karanja")
         self.page = 0
 
@@ -341,7 +342,7 @@ class Book:
         c.setFillColor(BLUE); c.setFont("Mont-Bold", 7)
         c.drawString(MX, H - 36, "CHRISCO YOUTH AFLAME")
         c.setFillColor(MUTED); c.setFont("Mont", 6.4)
-        c.drawCentredString(W / 2 + 18, H - 30, "UNDER AUTHORITY, IN AUTHORITY")
+        c.drawCentredString(W / 2 + 18, H - 30, "UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION")
         c.setFillColor(NAVY); c.setFont("Mont-Bold", 7)
         c.drawRightString(W - MX, H - 36, "PASTOR Joel KARANJA")
 
@@ -472,9 +473,9 @@ class Book:
         self.new_page(dark=True); self.ribbons(top=True)
         self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw_big", MX, H - 64, CW)
         self.rule_gradient(MX, H - 80, 150)
-        y = self.para("UNDER<br/>AUTHORITY,<br/>IN AUTHORITY", "h_cover2", MX, H - 118, CW)
+        y = self.para("UNDERSTANDING<br/>SPIRITUAL AUTHORITY<br/>AND SUBMISSION", "h_title2", MX, H - 118, CW)
         y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture_big", MX, y - 14, CW)
-        y = self.para('UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION', "cover_sub", MX, y - 14, CW)
+        y -= 30
         c.setFillColor(TEAL); c.rect(MX, y - 84, 4, 42, stroke=0, fill=1)
         self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture_big", MX + 18, y - 42, CW - 30)
         c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
@@ -576,7 +577,7 @@ class Book:
 
         # 11 DETAILS
         y = self.content_head("2.1 Details")
-        details = [("Title", "Under Authority, In Authority"), ("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Date", "1 December 2026"), ("Format", "Camp teaching with Scripture, illustration and response"), ("Minister", "Pastor Joel Karanja"), ("Prepared by", "CHRISCO Youth Aflame")]
+        details = [("Title", "Understanding Spiritual Authority and Submission"), ("Occasion", "CHRISCO NYABOKEKI Youth Camp"), ("Venue", "Litein Senior School, Kericho County"), ("Date", "1 December 2026"), ("Format", "Camp teaching with Scripture, illustration and response"), ("Minister", "Pastor Joel Karanja"), ("Prepared by", "CHRISCO Youth Aflame")]
         y -= 8
         for label, val in details:
             self.para(f'<font color="#2e3bd8"><b>{label}</b></font>', "body9", MX, y, 92)
