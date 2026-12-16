@@ -2,8 +2,8 @@
 """Build the A4 PDF replica edition of Under Authority, In Authority.
 
 Royal blue gradient, sweeping cyan to lime ribbons, blue divider
-pages, softly tinted reading pages carrying one quiet sermon
-silhouette for each chapter, and photographs with varied faded edges.
+pages, warm alabaster reading pages with an ultra-fine grain,
+and photographs with varied faded edges.
 
 Run with a venv that has reportlab and pillow:
     python build-pdf.py
@@ -19,6 +19,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph
 from reportlab.pdfgen import canvas
 import tempfile
+import random
 from PIL import Image as PILImage, ImageDraw, ImageFilter, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,8 +43,8 @@ BLUE = HexColor("#2e3bd8"); BLUE2 = HexColor("#1b238f"); NAVY = HexColor("#10175
 DEEP = HexColor("#0d145e"); CYAN = HexColor("#19aee0"); TEAL = HexColor("#27c2a8")
 LIME = HexColor("#b9e356"); INK = HexColor("#20243a"); MUTED = HexColor("#62677c")
 SOFT = HexColor("#eef0ff"); SOFT2 = HexColor("#e3e7ff"); LINEC = HexColor("#dfe2f2")
-PAGE_TINT = HexColor("#fbfcff"); PAGE_TINT_HEX = "#fbfcff"
-SILHOUETTES = {0: "book", 1: "flame", 2: "key", 3: "heart", 4: "gate", 5: "peaks", 6: "crown"}
+PAGE_TINT = HexColor("#fbf8f2"); PAGE_TINT_HEX = "#fbf8f2"
+BG_DIR = os.path.join(HERE, "assets", "backgrounds")
 
 def style(name, **kw):
     base = dict(fontName="Mont", fontSize=9.2, leading=14.2, textColor=INK, alignment=TA_JUSTIFY)
@@ -67,13 +68,43 @@ ST = {
     "num": style("num", fontName="Mont", fontSize=23, leading=26, textColor=BLUE, alignment=TA_LEFT),
 }
 
+def ensure_paper_texture():
+    """Warm alabaster paper with an ultra-fine grain: a soft natural
+    mottling, fine noise and sparse fibre specks. Generated once with
+    a fixed seed so every build prints the same sheet."""
+    fp = os.path.join(BG_DIR, "paper-alabaster.jpg")
+    if os.path.exists(fp):
+        return fp
+    os.makedirs(BG_DIR, exist_ok=True)
+    rnd = random.Random(20261201)
+    wpx, hpx = 1240, 1754
+    tex = PILImage.new("RGB", (wpx, hpx), (251, 248, 242))
+    mottle = PILImage.new("RGBA", (wpx, hpx), (0, 0, 0, 0))
+    md = ImageDraw.Draw(mottle)
+    for _ in range(7):
+        cx, cy = rnd.randint(-200, wpx), rnd.randint(-200, hpx)
+        rx, ry = rnd.randint(300, 620), rnd.randint(240, 500)
+        col = (255, 253, 247, 6) if rnd.random() < 0.6 else (238, 228, 208, 5)
+        md.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
+    tex = PILImage.alpha_composite(tex.convert("RGBA"), mottle.filter(ImageFilter.GaussianBlur(160)))
+    noise = PILImage.effect_noise((wpx, hpx), 8).convert("L")
+    tex = PILImage.blend(tex.convert("RGB"), PILImage.merge("RGB", (noise,) * 3), 0.05).convert("RGBA")
+    sp = PILImage.new("RGBA", (wpx, hpx), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sp)
+    for _ in range(4200):
+        sd.point((rnd.randint(0, wpx - 1), rnd.randint(0, hpx - 1)), fill=(110, 100, 86, rnd.randint(7, 15)))
+    for _ in range(2600):
+        sd.point((rnd.randint(0, wpx - 1), rnd.randint(0, hpx - 1)), fill=(255, 255, 255, rnd.randint(8, 16)))
+    tex = PILImage.alpha_composite(tex, sp).convert("RGB")
+    tex.save(fp, quality=87)
+    return fp
+
 class Book:
     def __init__(self):
         self.c = canvas.Canvas(OUT, pagesize=A4)
         self.c.setTitle("Under Authority, In Authority. Pastor Joel Karanja. CHRISCO Youth Aflame")
         self.c.setAuthor("Pastor Joel Karanja")
         self.page = 0
-        self.chapter = 0
 
     # ---------- drawing helpers ----------
     def grad_blue(self, dark_bottom=True):
@@ -293,104 +324,11 @@ class Book:
         self._clipped(path, x, y, w, h, "oval")
 
     def page_background(self):
-        """A softly tinted page. Faint ribbon arcs breathe out of one corner,
-        a low glow rests in the opposite corner, and the emblem of the chapter
-        sits quietly in the lower margin. Nothing touches the text."""
+        """Warm alabaster paper with an ultra-fine grain, under everything.
+        No motif, no emblem, nothing to distract from the text."""
         c = self.c
-        c.saveState()
         c.setFillColor(PAGE_TINT); c.rect(0, 0, W, H, stroke=0, fill=1)
-        if self.page % 2:
-            gx, gy, ax, ay = -70, -50, W + 120, H + 150
-        else:
-            gx, gy, ax, ay = W + 70, H + 50, -120, -150
-        c.setFillColor(CYAN)
-        for i in range(7, 0, -1):
-            try: c.setFillAlpha(0.012)
-            except Exception: pass
-            c.circle(gx, gy, i * 42, stroke=0, fill=1)
-        for col, a, r, lw in [(BLUE2, 0.060, 210, 24), (BLUE, 0.055, 262, 21), (CYAN, 0.060, 314, 18)]:
-            c.setStrokeColor(col); c.setLineWidth(lw)
-            try: c.setStrokeAlpha(a)
-            except Exception: pass
-            c.circle(ax, ay, r, stroke=1, fill=0)
-        c.restoreState()
-        kind = SILHOUETTES.get(self.chapter)
-        if kind:
-            self.draw_silhouette(kind, W - 50, 96, 40, BLUE, 0.18)
-
-    def draw_silhouette(self, kind, x, y, s, color, alpha):
-        """One quiet sermon silhouette, drawn as a soft emblem in a unit box."""
-        c = self.c
-        c.saveState()
-        c.translate(x, y); c.scale(s, s)
-        c.setFillColor(color); c.setStrokeColor(color)
-        try:
-            c.setFillAlpha(alpha); c.setStrokeAlpha(alpha)
-        except Exception:
-            pass
-        if kind == "flame":
-            p = c.beginPath()
-            p.moveTo(0.52, 0.97)
-            p.curveTo(0.62, 0.74, 0.88, 0.56, 0.85, 0.33)
-            p.curveTo(0.82, 0.13, 0.67, 0.04, 0.50, 0.04)
-            p.curveTo(0.33, 0.04, 0.16, 0.16, 0.17, 0.38)
-            p.curveTo(0.18, 0.56, 0.31, 0.63, 0.37, 0.75)
-            p.curveTo(0.41, 0.85, 0.46, 0.93, 0.52, 0.97)
-            p.close(); c.drawPath(p, stroke=0, fill=1)
-        elif kind == "key":
-            c.translate(0.5, 0.5); c.rotate(-30); c.translate(-0.5, -0.5)
-            c.setLineWidth(0.085)
-            c.circle(0.28, 0.62, 0.15, stroke=1, fill=0)
-            p = c.beginPath()
-            p.rect(0.40, 0.575, 0.50, 0.09)
-            p.rect(0.71, 0.40, 0.075, 0.175)
-            p.rect(0.825, 0.45, 0.075, 0.125)
-            c.drawPath(p, stroke=0, fill=1)
-        elif kind == "heart":
-            p = c.beginPath()
-            p.moveTo(0.50, 0.08)
-            p.curveTo(0.35, 0.32, 0.10, 0.50, 0.10, 0.68)
-            p.curveTo(0.10, 0.86, 0.26, 0.96, 0.37, 0.88)
-            p.curveTo(0.44, 0.83, 0.48, 0.78, 0.50, 0.73)
-            p.curveTo(0.52, 0.78, 0.56, 0.83, 0.63, 0.88)
-            p.curveTo(0.74, 0.96, 0.90, 0.86, 0.90, 0.68)
-            p.curveTo(0.90, 0.50, 0.65, 0.32, 0.50, 0.08)
-            p.close(); c.drawPath(p, stroke=0, fill=1)
-        elif kind == "gate":
-            c.setLineWidth(0.13); c.setLineCap(1); c.setLineJoin(1)
-            p = c.beginPath()
-            p.moveTo(0.30, 0.05); p.lineTo(0.30, 0.58)
-            p.arc(0.30, 0.38, 0.70, 0.78, startAng=180, extent=180)
-            p.lineTo(0.70, 0.05)
-            c.drawPath(p, stroke=1, fill=0)
-        elif kind == "peaks":
-            c.circle(0.71, 0.73, 0.105, stroke=0, fill=1)
-            p = c.beginPath()
-            p.moveTo(0.05, 0.08); p.lineTo(0.36, 0.64); p.lineTo(0.59, 0.08); p.close()
-            p.moveTo(0.33, 0.08); p.lineTo(0.63, 0.50); p.lineTo(0.95, 0.08); p.close()
-            c.drawPath(p, stroke=0, fill=1)
-        elif kind == "crown":
-            p = c.beginPath()
-            p.moveTo(0.13, 0.34); p.lineTo(0.13, 0.68); p.lineTo(0.31, 0.48); p.lineTo(0.50, 0.74)
-            p.lineTo(0.69, 0.48); p.lineTo(0.87, 0.68); p.lineTo(0.87, 0.34); p.close()
-            p.rect(0.13, 0.14, 0.74, 0.14)
-            c.drawPath(p, stroke=0, fill=1)
-            for tx, ty in [(0.13, 0.735), (0.50, 0.795), (0.87, 0.735)]:
-                c.circle(tx, ty, 0.048, stroke=0, fill=1)
-        elif kind == "book":
-            p = c.beginPath()
-            p.moveTo(0.50, 0.70)
-            p.curveTo(0.36, 0.81, 0.20, 0.85, 0.07, 0.80)
-            p.lineTo(0.07, 0.24)
-            p.curveTo(0.22, 0.18, 0.38, 0.16, 0.50, 0.12)
-            p.close()
-            p.moveTo(0.50, 0.70)
-            p.curveTo(0.64, 0.81, 0.80, 0.85, 0.93, 0.80)
-            p.lineTo(0.93, 0.24)
-            p.curveTo(0.78, 0.18, 0.62, 0.16, 0.50, 0.12)
-            p.close()
-            c.drawPath(p, stroke=0, fill=1)
-        c.restoreState()
+        c.drawImage(ensure_paper_texture(), 0, 0, width=W, height=H)
 
     def header(self):
         c = self.c
@@ -474,11 +412,7 @@ class Book:
             self.header(); self.footer()
 
     def divider(self, number, title_markup, storyline=""):
-        self.chapter = int(number)
         self.new_page(dark=True); self.ribbons(top=True, bottom=True)
-        kind = SILHOUETTES.get(self.chapter)
-        if kind:
-            self.draw_silhouette(kind, W - 214, 384, 180, white, 0.14)
         c = self.c
         y = H * 0.34
         y = self.para(number, "h_big", MX, y + 45, CW)
