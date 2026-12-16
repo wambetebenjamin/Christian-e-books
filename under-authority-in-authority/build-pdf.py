@@ -66,6 +66,12 @@ ST = {
     "scripture": style("scripture", fontName="Mont-Italic", fontSize=11.5, leading=17, textColor=white),
     "scripture_dark": style("scripture_dark", fontName="Mont-Italic", fontSize=13, leading=20, textColor=BLUE2, alignment=TA_LEFT),
     "num": style("num", fontName="Mont", fontSize=23, leading=26, textColor=BLUE, alignment=TA_LEFT),
+    "labelw_big": style("labelw_big", fontName="Mont-Bold", fontSize=9.5, leading=12, textColor=HexColor("#9ee7ff")),
+    "white_big": style("white_big", fontSize=12.6, leading=20, textColor=white, alignment=TA_LEFT),
+    "scripture_big": style("scripture_big", fontName="Mont-Italic", fontSize=13.5, leading=20, textColor=white),
+    "cover_sub": style("cover_sub", fontSize=10, leading=14, textColor=HexColor("#c9d1ff"), alignment=TA_LEFT),
+    "credit": style("credit", fontSize=11, leading=15, textColor=white, alignment=TA_LEFT),
+    "credit_small": style("credit_small", fontSize=9.8, leading=14.5, textColor=HexColor("#aeb8ff"), alignment=TA_LEFT),
 }
 
 def ensure_paper_texture():
@@ -464,24 +470,24 @@ class Book:
 
         # 1 COVER
         self.new_page(dark=True); self.ribbons(top=True)
-        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw", MX, H - 64, CW)
+        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw_big", MX, H - 64, CW)
         self.rule_gradient(MX, H - 80, 150)
         y = self.para("UNDER<br/>AUTHORITY,<br/>IN AUTHORITY", "h_cover2", MX, H - 118, CW)
-        y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture", MX, y - 14, CW)
-        y = self.para('<font color="#c9d1ff">UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION</font>', "small", MX, y - 14, CW)
-        c.setFillColor(TEAL); c.rect(MX, y - 78, 4, 32, stroke=0, fill=1)
-        self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture", MX + 18, y - 44, CW - 150)
+        y = self.para('<i>Chini ya mamlaka, ndani ya mamlaka</i>', "scripture_big", MX, y - 14, CW)
+        y = self.para('UNDERSTANDING SPIRITUAL AUTHORITY AND SUBMISSION', "cover_sub", MX, y - 14, CW)
+        c.setFillColor(TEAL); c.rect(MX, y - 84, 4, 42, stroke=0, fill=1)
+        self.para('<i>God is rescuing a generation who in their time will be answers.</i>', "scripture_big", MX + 18, y - 42, CW - 30)
         c.setFillColor(DEEP); c.rect(0, 0, W, 150, stroke=0, fill=1)
         self.img_cover(R("cover-congregation.jpg"), MX, 168, CW, 218, bg="pagegrad", treatment="fade_top_bottom")
-        c.setFillColor(white); c.setFont("Mont-Bold", 16)
+        c.setFillColor(white); c.setFont("Mont-Bold", 19)
         c.drawString(MX, 98, "Pastor Joel Karanja")
         self.rule_gradient(MX, 88, 130)
-        c.setFont("Mont-Bold", 8.5); c.drawString(MX, 68, "CHRISCO NYABOKEKI YOUTH CAMP")
-        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 8)
+        c.setFont("Mont-Bold", 10.5); c.drawString(MX, 68, "CHRISCO NYABOKEKI YOUTH CAMP")
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 9.5)
         c.drawString(MX, 52, "Litein Senior School, Kericho County")
-        c.setFillColor(white); c.setFont("Mont-Bold", 9)
+        c.setFillColor(white); c.setFont("Mont-Bold", 11)
         c.drawRightString(W - MX, 68, "1 DECEMBER 2026")
-        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 9)
         c.drawRightString(W - MX, 52, "CHRISCO Fellowship of Churches International")
 
         # 2 OPENING SUMMARY: one thought, flowing
@@ -771,7 +777,7 @@ class Book:
         y = self.para("Daniel was a young man in a foreign palace, far from home and surrounded by pressure to eat, to bow and to become Babylonian. He purposed in his heart before the test arrived. Because the decision was settled in private, the refusal could be spoken in public without anger and without fear.", "body", MX, y - 8, CW)
         y = self.para("A believer may decline what God has forbidden. The decline must carry honour, clarity and courage. <i>Kukataa dhambi hakuhitaji dharau, na heshima haimaanishi kukubali kila amri.</i> The spirit of the refusal reveals the kingdom ruling the heart.", "body", MX, y - 8, CW)
         y = self.open_block(y - 14, "", "Only God", "God alone receives unlimited obedience. Every other authority is honoured within the boundary of His word.")
-        self.photo(R("Daniel-study.jpg"), y - 10, 285, treatment="fade_bottom")
+        self.photo(R("Daniel-reader.jpg"), y - 10, 285, treatment="fade_bottom")
 
         # 36 SEVEN DAYS OF WALKING IT OUT
         y = self.content_head("6.3 Seven days of walking it out")
@@ -812,19 +818,19 @@ class Book:
 
         # 39 CLOSING
         self.new_page(dark=True); self.ribbons(top=True, bottom=True)
-        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw", MX, H - 58, CW)
+        self.para('<font color="#bfeaff"><b>CHRISCO YOUTH AFLAME</b></font>', "labelw_big", MX, H - 58, CW)
         y = self.para("A Generation Rescued,<br/>A Generation Sent", "h_big", MX, H - 96, CW)
-        y = self.para("Generation being rescued, the gate is not a place of shame. The gate is where watchmen are made. Submit at the gate, and in the time of God He will trust you with the keys of the city.", "white", MX, y - 14, CW)
-        y = self.para("<i>Simama langoni kwa moyo ulionyenyekea. Bwana akikuinua, inuka ukiwa bado na moyo wa mtumishi.</i>", "scripture", MX, y - 8, CW)
+        y = self.para("Generation being rescued, the gate is not a place of shame. The gate is where watchmen are made. Submit at the gate, and in the time of God He will trust you with the keys of the city.", "white_big", MX, y - 14, CW)
+        y = self.para("<i>Simama langoni kwa moyo ulionyenyekea. Bwana akikuinua, inuka ukiwa bado na moyo wa mtumishi.</i>", "scripture_big", MX, y - 8, CW)
         y -= 18
         self.img_cover(R("worship-congregation.jpg"), MX, y - 285, CW, 285, bg="pagegrad", treatment="fade_top_bottom")
         y -= 315
         self.rule_gradient(MX, y, 150); y -= 28
-        self.para('<font color="white"><b>CHRISCO Youth Aflame</b></font>', "white", MX, y, 220)
-        self.para('<font color="#aeb8ff">Under CHRISCO Fellowship of Churches International</font>', "small", MX, y - 16, 220)
-        self.para('<font color="white">Pastor Joel Karanja</font>', "white", MX + 300, y, 180)
-        self.para('<font color="#aeb8ff">Invited minister of the message<br/>CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County</font>', "small", MX + 300, y - 16, 180)
-        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 7.5)
+        self.para('<font color="white"><b>CHRISCO Youth Aflame</b></font>', "credit", MX, y, 240)
+        self.para('<font color="#aeb8ff">Under CHRISCO Fellowship of Churches International</font>', "credit_small", MX, y - 18, 240)
+        self.para('<font color="white"><b>Pastor Joel Karanja</b></font>', "credit", MX + 280, y, 200)
+        self.para('<font color="#aeb8ff">Invited minister of the message<br/>CHRISCO NYABOKEKI Youth Camp, Litein Senior School, Kericho County</font>', "credit_small", MX + 280, y - 18, 200)
+        c.setFillColor(HexColor("#aeb8ff")); c.setFont("Mont", 9.5)
         c.drawCentredString(W / 2, 30, "1 DECEMBER 2026")
 
         self.c.save()
