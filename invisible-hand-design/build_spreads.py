@@ -6,7 +6,7 @@ B = quote page (left) + CHAPTER ONE opener (right) — true spread structure.
 C = chapter title page (left) + body page (right) — true spread structure.
 All words verbatim from the manuscript docx."""
 import os, math
-from PIL import Image, ImageFilter, ImageChops
+from PIL import Image, ImageFilter, ImageChops, ImageDraw, ImageOps, ImageEnhance
 from docx import Document
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.colors import HexColor, white
@@ -79,42 +79,52 @@ def vfade(Wd, Hd, top=255, span=0.55):
 
 def make_fog_cover():
     im = Image.open(FOG_SRC).convert("RGB")
-    cov = cover_crop(im, 1300, 1680, 0.34)
-    cov = Image.blend(cov, Image.new("RGB", cov.size, (255, 255, 255)), 0.20)
-    cov = Image.composite(Image.new("RGB", cov.size, (255, 255, 255)), cov, vfade(1300, 1680, 115, 0.55))
+    cov = cover_crop(im, 1300, 1680, 0.24)
+    cov = Image.blend(cov, Image.new("RGB", cov.size, (255, 255, 255)), 0.48)
+    cov = Image.composite(Image.new("RGB", cov.size, (255, 255, 255)), cov, vfade(1300, 1680, 70, 0.5))
     cov.save(os.path.join(ASSETS, "cover_bg2.jpg"), quality=88)
     print("cover_bg2 done")
 
-def torn_marble(out, white_blend, max_alpha, bottom_cut=None):
+def torn_marble(out, white_blend, max_alpha, bottom_cut=None, x_top=0.48, x_bottom=0.98):
     Wd, Hd = 1300, 1680
     m = Image.open(MARBLE_SRC).convert("RGB")
-    s = max(1750 / m.width, 1750 / m.height)
-    m = m.resize((round(m.width * s), round(m.height * s)), Image.LANCZOS)
+    sc = max(1750 / m.width, 1750 / m.height)
+    m = m.resize((round(m.width * sc), round(m.height * sc)), Image.LANCZOS)
     m = m.crop(((m.width - 1750) // 2, (m.height - 1750) // 2, (m.width - 1750) // 2 + 1750, (m.height - 1750) // 2 + 1750))
     m = m.rotate(-18, resample=Image.BICUBIC)
+    m = m.point(lambda v: int(255 * ((v / 255) ** 1.6)))  # deepen stone toward black
+    m = ImageEnhance.Color(m).enhance(1.55)  # keep the gold gold
+    m = ImageEnhance.Contrast(m).enhance(1.12)
     if white_blend > 0:
         m = Image.blend(m, Image.new("RGB", m.size, (255, 255, 255)), white_blend)
     base = Image.new("RGB", (Wd, Hd), (255, 255, 255)); base.paste(m, (-260, -140))
-    # diagonal gradient: strong top-right
+    # diagonal gradient, steepened
     big = Image.linear_gradient("L").resize((2800, 2800)).rotate(38, resample=Image.BICUBIC, fillcolor=0)
     g = big.crop(((2800 - Wd) // 2, (2800 - Hd) // 2, (2800 - Wd) // 2 + Wd, (2800 - Hd) // 2 + Hd))
     def _tr(im): return im.load()[Wd - 5, 4]
     g = max([g, g.transpose(Image.FLIP_LEFT_RIGHT), g.transpose(Image.FLIP_TOP_BOTTOM), g.transpose(Image.ROTATE_180)], key=_tr)
-    g = g.point(lambda v: 0 if v < 105 else min(255, int((v - 105) / 150 * 255)))  # steepen: clean white bottom-left
-    # torn plaster edge: multiply by blotchy noise
+    g = g.point(lambda v: 0 if v < 118 else min(255, int((v - 118) / 137 * 255)))
+    # torn plaster edge: multiply by blotchy noise (kept high so stone stays rich/dark)
     noise = Image.effect_noise((210, 270), 58).resize((Wd, Hd), Image.BICUBIC).filter(ImageFilter.GaussianBlur(5))
-    adj = noise.point(lambda v: max(55, min(255, int(v * 0.95 + 55))))
+    adj = noise.point(lambda v: max(200, min(255, int(v * 0.35 + 200))))
     mask = ImageChops.multiply(g, adj)
+    # hard geographic boundary: marble only in top-right, white elsewhere (clean top-left/bottom)
+    sw, sh = 325, 420
+    bm = Image.new("L", (sw, sh), 0); bd = ImageDraw.Draw(bm)
+    for row in range(sh):
+        xb = int((x_top + (x_bottom - x_top) * (row / sh)) * sw)
+        bd.line([(xb, row), (sw, row)], fill=255)
+    bm = bm.filter(ImageFilter.GaussianBlur(9)).resize((Wd, Hd), Image.BICUBIC)
+    mask = ImageChops.multiply(mask, bm)
     if bottom_cut:
         mask = ImageChops.multiply(mask, vfade(Wd, Hd, 255, bottom_cut))
-    lut = [int(min(255, max(0, (i - 40) / 215.0)) * max_alpha) for i in range(256)]
-    mask = mask.point(lut).filter(ImageFilter.GaussianBlur(2))
+    mask = mask.point([int(i * max_alpha / 255) for i in range(256)]).filter(ImageFilter.GaussianBlur(2))
     Image.composite(base, Image.new("RGB", (Wd, Hd), (255, 255, 255)), mask).save(os.path.join(ASSETS, out), quality=88)
     print("marble", out, "done")
 
 make_fog_cover()
-torn_marble("marble_torn_title.jpg", white_blend=0.08, max_alpha=255)
-torn_marble("marble_torn_body.jpg",  white_blend=0.45, max_alpha=150, bottom_cut=0.62)
+torn_marble("marble_torn_title.jpg", white_blend=0.0, max_alpha=255, bottom_cut=0.85, x_top=0.48, x_bottom=0.98)
+torn_marble("marble_torn_body.jpg",  white_blend=0.38, max_alpha=205, bottom_cut=0.60, x_top=0.18, x_bottom=0.85)
 
 # ------------------------------------------------------------------ drawing helpers
 def spaced(c, s, font, size, cx, y, cs, color):
@@ -201,11 +211,11 @@ def new_pdf(fname, title):
 # ================================================================ A — Esther cover (reference is a cover only)
 c, path = new_pdf("SAMPLE-A-Esther-style.pdf", "The Invisible Hand — Sample A (Esther cover)")
 c.drawImage(os.path.join(ASSETS, "cover_bg2.jpg"), 0, 0, W, H)
-spaced(c, "THE BOOK OF ESTHER", "Playfair-Bold", 12, W/2, H - 126, 3.2, SLATE)
-crown(c, W/2, H - 170, 64, 40, GOLD)
-spaced(c, "THE", "Playfair", 19, W/2, H - 226, 9, SLATE_D)
-spaced(c, "INVISIBLE", "Playfair-Bold", 58, W/2, H - 288, 3, SLATE_D)
-spaced(c, "HAND", "Playfair", 58, W/2, H - 352, 22, SLATE_D)
+spaced(c, "THE BOOK OF ESTHER", "Playfair-Bold", 12, W/2, H - 150, 3.2, SLATE)
+crown(c, W/2, H - 198, 64, 40, GOLD)
+spaced(c, "THE", "Playfair", 19, W/2, H - 256, 9, SLATE_D)
+spaced(c, "INVISIBLE", "Playfair-Bold", 58, W/2, H - 322, 3, SLATE_D)
+spaced(c, "HAND", "Playfair", 58, W/2, H - 388, 22, SLATE_D)
 c.showPage(); c.save(); print("wrote", path)
 
 # ================================================================ B — Editorial spread (quote page | opener)
@@ -218,8 +228,8 @@ yy = -H
 while yy < H * 1.4:
     c.line(0, yy, 24, yy + 24); yy += 5
 c.restoreState()
-qs = ParagraphStyle("quote", fontName="Lora", fontSize=33, leading=45, textColor=INK, alignment=TA_LEFT)
-y = para(c, QUOTE_B, qs, 104, H - 202, 420)
+qs = ParagraphStyle("quote", fontName="Lora", fontSize=33, leading=44, textColor=INK, alignment=TA_LEFT)
+y = para(c, QUOTE_B, qs, 104, H - 178, 245)
 c.saveState(); c.setStrokeColor(INK); c.setLineWidth(2.4)
 c.line(104, y - 22, 140, y - 22); c.restoreState()
 c.showPage()
@@ -245,14 +255,14 @@ c.showPage(); c.save(); print("wrote", path)
 c, path = new_pdf("SAMPLE-C-Marble-style.pdf", "The Invisible Hand — Sample C (Marble spread)")
 # C1 chapter title page
 c.drawImage(os.path.join(ASSETS, "marble_torn_title.jpg"), 0, 0, W, H)
-CX = 290
+CX = 264
 spaced(c, "CHAPTER", "Oswald-Med", 13, CX, H - 262, 5, BROWNC)
 c.saveState(); c.setFillColor(TERRA); c.setFont("Allura", 72)
 c.drawCentredString(CX, H - 322, "One"); c.restoreState()
 spaced(c, CH_TITLE.upper(), "Oswald-Med", 14.5, CX, H - 356, 2.4, BROWND)
 cs_ = ParagraphStyle("cquote", fontName="Lora-Italic", fontSize=14.5, leading=20,
                      textColor=TERRA_D, alignment=TA_LEFT)
-para(c, QUOTE_C, cs_, 120, H - 452, 340)
+para(c, QUOTE_C, cs_, 84, H - 452, 350)
 c.showPage()
 # C2 body page
 c.drawImage(os.path.join(ASSETS, "marble_torn_body.jpg"), 0, 0, W, H)
