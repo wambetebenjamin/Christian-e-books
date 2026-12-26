@@ -319,8 +319,8 @@ def build(path=OUT):
     b.raw_page()
     b.img_cover(os.path.join(IMG, "cover.jpg"), 0, 0, W, H, radius=0)
     b.c.saveState(); b.c.setFillColor(white)
-    b.c.setFont("Poppins-Bold", 10)
-    b.c.drawCentredString(W/2, H-128, "C H R I S C O   Y O U T H   A F L A M E")
+    b.c.setFont("Poppins-Bold", 12)
+    b.c.drawCentredString(W/2, H-128, "CHRISCO YOUTH AFLAME")
     b.c.restoreState()
     # title centre (in the open sky)
     y = H - 168

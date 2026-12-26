@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 ebook-2027/preview/
+
+image-search/
+preview-real/
