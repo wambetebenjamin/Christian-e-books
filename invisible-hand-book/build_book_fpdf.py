@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""THE INVISIBLE HAND — phone-compatible single-PDF builder (fpdf2).
+
+Same typesetting as build_book.py (6x9, EB Garamond, handwritten Part
+pages, drop-cap openers, running header + footer folio, left-aligned
+paragraphs kept whole), but produced with fpdf2 (full standard font
+embedding) because some phone viewers reject the ReportLab output.
+The manuscript parser/events are reused from build_book.py."""
+import os, re
+from fpdf import FPDF
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(ROOT)
+
+# ---- reuse the parser from build_book.py (events, T, Ps) ----
+_src = open(os.path.join(ROOT, "build_book.py")).read()
+_cut = _src.index("# ---------------------------------------------------------------- styles")
+_g = {"__file__": os.path.join(ROOT, "build_book.py")}
+exec(_src[:_cut], _g)
+events, T, Ps = _g["events"], _g["T"], _g["Ps"]
+print("events:", len(events), "parts:", sum(1 for e in events if e[0] == "PART"))
+
+PW, PH = 432.0, 648.0
+M_TOP, M_BOT = 54.0, 54.0
+M_IN, M_OUT = 61.2, 46.8
+TW, TH = PW - M_IN - M_OUT, PH - M_TOP - M_BOT  # 324 x 540
+OUT = os.path.join(ROOT, "THE-INVISIBLE-HAND-print.pdf")
+
+pdf = FPDF(unit="pt", format=(PW, PH))
+pdf.set_auto_page_break(False)
+pdf.set_margins(0, 0, 0)
+pdf.set_title("The Invisible Hand")
+pdf.set_author("Cynthia Mamas Robert")
+LF = os.path.join(ROOT, "fonts")
+pdf.add_font("EBG", "", os.path.join(LF, "EBGaramond-Regular.ttf"), uni=True)
+pdf.add_font("EBG", "I", os.path.join(LF, "EBGaramond-Italic.ttf"), uni=True)
+pdf.add_font("EBG", "B", os.path.join(LF, "EBGaramond-Bold.ttf"), uni=True)
+pdf.add_font("EBG", "BI", os.path.join(LF, "EBGaramond-BoldItalic.ttf"), uni=True)
+pdf.add_font("EBGM", "", os.path.join(LF, "EBGaramond-Medium.ttf"), uni=True)
+EF = os.path.join(REPO, "ebook-2027", "fonts")
+def pick(*needles):
+    for f in os.listdir(EF):
+        if all(n.lower() in f.lower() for n in needles):
+            return os.path.join(EF, f)
+    raise FileNotFoundError(needles)
+pdf.add_font("Caveat", "", pick("Caveat", "Regular"), uni=True)
+pdf.add_font("Caveat", "B", pick("Caveat", "Bold"), uni=True)
+
+_wcache = {}
+def w_of(word, family, style, size):
+    key = (word, family, style, size)
+    v = _wcache.get(key)
+    if v is None:
+        pdf.set_font(family, style, size)
+        v = pdf.get_string_width(word)
+        _wcache[key] = v
+    return v
+
+def new_page(kind):
+    pdf.add_page()
+    pno = pdf.page_no()
+    pdf.x0 = M_IN if pno % 2 == 1 else M_OUT
+    if kind in ("opener", "body") and pno > 1:
+        pdf.set_font("EBG", "", 9)
+        if kind == "body":
+            if pno % 2 == 0:
+                pdf.text(pdf.x0, 44, "THE INVISIBLE HAND")
+            else:
+                t = "CYNTHIA MAMAS ROBERT"
+                pdf.text(pdf.x0 + TW - w_of(t, "EBG", "", 9), 44, t)
+        fol = str(pno - 1)
+        pdf.text((PW - w_of(fol, "EBG", "", 9)) / 2, PH - 34, fol)
+    pdf.set_xy(pdf.x0, M_TOP)
+    pdf.cur_kind = kind
+
+def ensure(h):
+    if pdf.get_y() + h > M_TOP + TH:
+        new_page("body")
+
+def tokens_of(idx):
+    out = []
+    for r in Ps[idx].runs:
+        txt = r.text.replace("⸻", "")
+        if not txt.strip():
+            continue
+        st = "BI" if (r.bold and r.italic) else ("B" if r.bold else ("I" if r.italic else ""))
+        for w in txt.split():
+            out.append((w, st))
+    return out
+
+def tokens_plain(text, style=""):
+    return [(w, style) for w in text.split()]
+
+def wrap(toks, family, size, width_fn):
+    lines = []; cur = []; cur_w = 0.0; li = 0
+    for word, st in toks:
+        ww = w_of(word, family, st, size)
+        sw = w_of(" ", family, st, size) if cur else 0.0
+        if cur and cur_w + sw + ww > width_fn(li):
+            lines.append(cur); cur = [(word, st)]; cur_w = ww; li += 1
+        else:
+            cur.append((word, st)); cur_w += sw + ww
+    if cur:
+        lines.append(cur)
+    return lines
+
+def line_width(line, family, size):
+    tw = sum(w_of(w, family, st, size) for w, st in line)
+    if len(line) > 1:
+        tw += (len(line) - 1) * w_of(" ", family, line[0][1], size)
+    return tw
+
+def draw_lines(lines, family, size, leading, align="L", indent=0, sb=0, sa=0, cap=None):
+    """cap = (char, cap_width) for drop caps: first 3 lines narrowed."""
+    y = pdf.get_y() + sb
+    n = max(len(lines), 3 if cap else 0)
+    if cap:
+        pdf.set_font(family, "", 60)
+        pdf.text(pdf.x0, y + 41, cap[0])
+    for i, line in enumerate(lines):
+        lw = line_width(line, family, size)
+        if align == "C":
+            x = pdf.x0 + (TW - lw) / 2
+        else:
+            x = pdf.x0 + (indent if i == 0 else 0) + ((cap[1] + 10) if (cap and i < 3) else 0)
+        baseline = y + size * 0.78 + i * leading
+        for word, st in line:
+            pdf.set_font(family, st, size)
+            pdf.text(x, baseline, word)
+            x += w_of(word, family, st, size) + w_of(" ", family, st, size)
+    pdf.set_xy(pdf.x0, y + n * leading + sa)
+
+def para_height(toks, family, size, leading, indent=0, sb=0, sa=0, cap=False):
+    capw = 0
+    if cap and toks:
+        capw = w_of(toks[0][0][0], family, "", 60)
+    def wf(li):
+        base = TW - indent if li == 0 else TW
+        if cap and li < 3:
+            base -= capw + 10
+        return base
+    lines = wrap(toks, family, size, wf)
+    return sb + sa + max(len(lines), 3 if cap else 0) * leading, lines, capw
+
+def render_para(idx, family="EBG", size=11, leading=16.5, align="L", indent=0,
+                sb=0, sa=0, dropcap=False):
+    toks = tokens_of(idx)
+    cap = None
+    if dropcap and toks:
+        w0, st0 = toks[0]
+        cap = (w0[0], w_of(w0[0], family, "", 60))
+        toks = [(w0[1:], st0)] + toks[1:] if len(w0) > 1 else toks[1:]
+    h, lines, _ = para_height(toks, family, size, leading, indent, sb, sa, cap=bool(dropcap))
+    if h <= TH:
+        ensure(h)
+    draw_lines(lines, family, size, leading, align, indent, sb, sa, cap)
+
+def render_text_para(text, family, style, size, leading, align="L", indent=0, sb=0, sa=0):
+    toks = tokens_plain(text, style)
+    lines = wrap(toks, family, size, lambda li: TW - (indent if li == 0 else 0))
+    h = sb + sa + len(lines) * leading
+    if h <= TH:
+        ensure(h)
+    draw_lines(lines, family, size, leading, align, indent, sb, sa)
+
+def centred_text(text, family, style, size, leading, sb=0, sa=0):
+    render_text_para(text, family, style, size, leading, "C", 0, sb, sa)
+
+def body_render(idx, indent):
+    render_para(idx, "EBG", 11, 16.5, "L", indent, 0, 0)
+
+def subhead_render(text):
+    render_text_para(text, "EBG", "B", 13, 16, "L", 0, 14, 6)
+
+def scripture_render(qidx, ridx):
+    qh, _, _ = para_height(tokens_of(qidx), "EBG", 11.5, 16.5, 0, 10, 2) if qidx is not None else (0, [], 0)
+    rh = 14 + 14 if ridx is not None else 0
+    ensure(qh + rh)
+    if qidx is not None:
+        render_para(qidx, "EBG", 11.5, 16.5, "C", 0, 10, 2)
+    if ridx is not None:
+        render_text_para(T[ridx], "EBG", "", 10.5, 14, "C", 0, 0, 14)
+
+def bh_of(idx):
+    return para_height(tokens_of(idx), "EBG", 11, 16.5)[0]
+
+def walk_guard(evts, start):
+    """Sum heights of following BODY/NUMHEAD/BODY0 paras, stopping after
+    (and including) the first para taller than 2 lines (33pt)."""
+    need = 0; j = start; cnt = 0
+    while j < len(evts) and evts[j][0] in ("BODY", "NUMHEAD", "BODY0") and cnt < 5:
+        h = bh_of(evts[j][1]); need += h; cnt += 1; j += 1
+        if h > 33: break
+    return need, j - 1
+
+def render_walked(evts, idxs):
+    prev_was_head = True
+    for ix in idxs:
+        ek, eidx = evts[ix][0], evts[ix][1]
+        if ek == "NUMHEAD":
+            render_para(eidx, "EBG", 11, 16.5, "L", 0 if prev_was_head else 18, 0, 0)
+            prev_was_head = True
+        else:
+            body_render(eidx, 0 if prev_was_head else 18)
+            prev_was_head = False
+
+def zone_render(zev):
+    zi = 0
+    while zi < len(zev):
+        ev = zev[zi]; k = ev[0]
+        if k == "SCRIPTURE":
+            scripture_render(ev[1], ev[2]); zi += 1
+        elif k == "SUBHEAD":
+            if T[ev[1]] == "Amen.":
+                subhead_render(T[ev[1]]); zi += 1; continue
+            heads = [ev[1]]; j = zi + 1
+            while j < len(zev) and zev[j][0] == "SUBHEAD":
+                heads.append(zev[j][1]); j += 1
+            nxt = zev[j] if j < len(zev) else None
+            head_h = 36 * len(heads)
+            if nxt is not None and nxt[0] == "BODY0":
+                need, last = walk_guard(zev, j)
+                ensure(head_h + need + 10)
+                for h in heads: subhead_render(T[h])
+                render_walked(zev, list(range(j, last + 1)))
+                zi = last + 1
+            elif nxt is not None and nxt[0] == "SCRIPTURE":
+                qh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16.5, 0, 10, 2)[0] if nxt[1] is not None else 0
+                ensure(head_h + qh + (28 if nxt[2] is not None else 0) + 10)
+                for h in heads: subhead_render(T[h])
+                scripture_render(nxt[1], nxt[2]); zi = j + 1
+            else:
+                ensure(head_h + 40)
+                for h in heads: subhead_render(T[h])
+                zi = j
+        elif k == "BODY0":
+            body_render(ev[1], 0); zi += 1
+        elif k == "PART_SUBTITLE":
+            centred_text(T[ev[1]], "EBG", "I", 13, 17, 0, 16); zi += 1
+        else:
+            zi += 1
+
+def opener_header(head=None, title=None, sub=None):
+    if head:
+        centred_text(head, "EBG", "", 13, 16, 0, 10)
+    if title:
+        centred_text(title, "EBGM", "", 30, 34, 0, 12)
+    if sub:
+        centred_text(sub, "EBG", "I", 13, 17, 0, 16)
+
+# ---------------- main flow ----------------
+prev_kind = None
+consumed = set()
+for ei, ev in enumerate(events):
+    if ei in consumed:
+        continue
+    k = ev[0]
+    if k == "TITLEPAGE":
+        new_page("title")
+        total = 24 + 10 + 50 + 50 + 30 + 18
+        pdf.set_xy(pdf.x0, (PH - total) / 2)
+        draw_lines(wrap(tokens_plain("THE"), "EBG", 20, lambda li: TW), "EBG", 20, 24, "C", 0, 0, 10)
+        draw_lines(wrap(tokens_plain("INVISIBLE"), "EBGM", 44, lambda li: TW), "EBGM", 44, 50, "C")
+        draw_lines(wrap(tokens_plain("HAND"), "EBGM", 44, lambda li: TW), "EBGM", 44, 50, "C")
+        pdf.set_y(pdf.get_y() + 30)
+        centred_text("Cynthia Mamas Robert", "EBG", "", 14, 18)
+        new_page("blank")
+        prev_kind = "TITLE"; continue
+    if k == "SECTION_OPEN":
+        d = ev[1]
+        new_page("opener")
+        opener_header(d["head"], T[d["title"]] if d["title"] is not None else None,
+                      T[d["quote"]] if d["quote"] else None)
+        zone_render(d["zone"])
+        prev_kind = "OPENER"; continue
+    if k == "CHAPTER_OPEN":
+        d = ev[1]
+        new_page("opener")
+        if d["title"] is not None:
+            opener_header(f"Chapter {d['numword']}", T[d["title"]],
+                          T[d["sub"]] if d["sub"] is not None else None)
+        elif d["sub"] is not None:
+            opener_header(f"Chapter {d['numword']}", None, T[d["sub"]])
+        zone_render(d["zone"])
+        prev_kind = "OPENER"; continue
+    if k == "PART":
+        d = ev[1]
+        if (pdf.page_no() + 1) % 2 == 1:
+            new_page("blank")
+        new_page("part")
+        lab_lines = wrap(tokens_plain(f"Part {d['num']}"), "Caveat", 20, lambda li: TW)
+        tit_lines = wrap(tokens_plain(d["title"]), "Caveat", 40, lambda li: TW)
+        tot = 24 + 8 + len(tit_lines) * 44
+        pdf.set_xy(pdf.x0, (PH - tot) / 2 + 18)
+        draw_lines(lab_lines, "Caveat", 20, 24, "C", 0, 0, 8)
+        draw_lines(tit_lines, "Caveat", 40, 44, "C")
+        new_page("opener")
+        if d["chapter"]:
+            numword, ti_, si_ = d["chapter"]
+            if ti_ is not None:
+                opener_header(f"Chapter {numword}", T[ti_], T[si_] if si_ is not None else None)
+        if d.get("pre") is not None:
+            subhead_render(T[d["pre"]])
+        zone_render(d["zone"])
+        prev_kind = "OPENER"; continue
+    if k == "DROP":
+        render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
+        prev_kind = "DROP"; continue
+    if k == "SUBHEAD":
+        if T[ev[1]] == "Amen.":
+            subhead_render(T[ev[1]]); prev_kind = "SUBHEAD"; continue
+        heads = [ev[1]]; j = ei + 1
+        while j < len(events) and events[j][0] == "SUBHEAD":
+            heads.append(events[j][1]); j += 1
+        nxt = events[j] if j < len(events) else None
+        head_h = 36 * len(heads)
+        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD"):
+            need, last = walk_guard(events, j)
+            ensure(head_h + need + 10)
+            for h in heads: subhead_render(T[h])
+            render_walked(events, list(range(j, last + 1)))
+            consumed.update(range(ei + 1, last + 1)); prev_kind = "BODY"
+        elif nxt is not None and nxt[0] == "SHORTQUOTE":
+            sh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16, 0, 8, 8)[0]
+            ensure(head_h + sh + 10)
+            for h in heads: subhead_render(T[h])
+            render_para(nxt[1], "EBG", 11.5, 16, "C", 0, 8, 8)
+            consumed.update(range(ei + 1, j + 1)); prev_kind = "SHORTQUOTE"
+        elif nxt is not None and nxt[0] == "SCRIPTURE":
+            qh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16.5, 0, 10, 2)[0] if nxt[1] is not None else 0
+            ensure(head_h + qh + (28 if nxt[2] is not None else 0) + 10)
+            for h in heads: subhead_render(T[h])
+            scripture_render(nxt[1], nxt[2])
+            consumed.update(range(ei + 1, j + 1)); prev_kind = "SCRIPTURE"
+        else:
+            ensure(head_h + 40)
+            for h in heads: subhead_render(T[h])
+            prev_kind = "SUBHEAD"
+        continue
+    if k == "NUMHEAD":
+        st_indent = 0 if prev_kind in ("SUBHEAD", "SCRIPTURE", "SHORTQUOTE") else 18
+        hh = bh_of(ev[1])
+        nxt = events[ei + 1] if ei + 1 < len(events) else None
+        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD"):
+            need, last = walk_guard(events, ei + 1)
+            ensure(hh + need + 28)
+            render_para(ev[1], "EBG", 11, 16.5, "L", st_indent, 0, 0)
+            render_walked(events, list(range(ei + 1, last + 1)))
+            consumed.update(range(ei + 1, last + 1)); prev_kind = "BODY"; continue
+        ensure(hh + 40)
+        render_para(ev[1], "EBG", 11, 16.5, "L", st_indent, 0, 0)
+        prev_kind = "BODY"; continue
+    if k == "SCRIPTURE":
+        scripture_render(ev[1], ev[2]); prev_kind = "SCRIPTURE"; continue
+    if k == "SHORTQUOTE":
+        render_para(ev[1], "EBG", 11.5, 16, "C", 0, 8, 8); prev_kind = "SHORTQUOTE"; continue
+    if k == "BODY":
+        indent = 0 if prev_kind in ("SUBHEAD", "SCRIPTURE", "SHORTQUOTE") else 18
+        body_render(ev[1], indent); prev_kind = "BODY"; continue
+
+pdf.output(OUT)
+print("wrote", OUT, "pages:", pdf.page_no())
