@@ -84,7 +84,8 @@ def new_page(kind):
     if kind in ("opener", "body") and pno > 1:
         pdf.set_font("EBG", "", 9)
         if kind == "body":
-            pdf.text(pdf.x0, 44, "THE INVISIBLE HAND")
+            _ht = "THE INVISIBLE HAND"
+            pdf.text((PW - w_of(_ht, "EBG", "", 9)) / 2, 44, _ht)
         pdf.text(pdf.x0, PH - 34, "Cynthia Mamas Robert")
         fol = str(pno - 1)
         pdf.text(pdf.x0 + TW - w_of(fol, "EBG", "", 9), PH - 34, fol)
@@ -206,7 +207,8 @@ def flow_height(idxs, dropcap=False):
 
 def flow_render(idxs, dropcap=False):
     """Render merged paragraphs as ONE continuous flowing paragraph,
-    breaking across pages at line level (no one-sentence-per-line)."""
+    justified (both margins straight, as in the reference spreads),
+    breaking across pages at line level."""
     toks = flow_tokens(idxs); cap = None; capw = 0
     if dropcap and toks:
         w0, st0 = toks[0]
@@ -221,11 +223,16 @@ def flow_render(idxs, dropcap=False):
     for li, line in enumerate(lines):
         if y + 16.5 > M_TOP + TH + 0.5:
             new_page("body"); y = pdf.get_y()
-        x = pdf.x0 + ((capw + 10) if (cap and li < 3) else 0)
+        xoff = (capw + 10) if (cap and li < 3) else 0
+        lw = line_width(line, "EBG", 11)
+        extra = 0
+        if li < len(lines) - 1 and len(line) > 1:
+            extra = (TW - xoff - lw) / (len(line) - 1)
+        x = pdf.x0 + xoff
         baseline = y + 11 * 0.78
         for word, st in line:
             pdf.set_font("EBG", st, 11); pdf.text(x, baseline, word)
-            x += w_of(word, "EBG", st, 11) + w_of(" ", "EBG", st, 11)
+            x += w_of(word, "EBG", st, 11) + w_of(" ", "EBG", st, 11) + extra
         y += 16.5
     pdf.set_xy(pdf.x0, y)
 
