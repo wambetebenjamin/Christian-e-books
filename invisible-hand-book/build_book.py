@@ -14,7 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_JUSTIFY
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
-                                Spacer, PageBreak, NextPageTemplate, KeepTogether, Flowable)
+                                Spacer, PageBreak, NextPageTemplate, KeepTogether, CondPageBreak, Flowable)
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -68,7 +68,7 @@ def next_ne(i):
     while i < N and not T[i]: i += 1
     return i if i < N else None
 def is_chhead(t): return re.match(r"^CHAPTER ([A-Z]+)$", t) is not None
-def is_scriptref(t): return "(NKJV)" in t and t.startswith("—")
+def is_scriptref(t): return t.startswith("—") and "NKJV" in t
 PART_RE = re.compile(r"^Part (One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)(?:\s+—\s+(.+))?$")
 def is_partline(t): return PART_RE.match(t) is not None
 WORDNUM = {"One":1,"Two":2,"Three":3,"Four":4,"Five":5,"Six":6,"Seven":7,"Eight":8,"Nine":9,"Ten":10}
@@ -115,6 +115,7 @@ def is_short_quote(i):
 events = []
 chapter_seen = {}
 pending_chapter = None   # (numword, title_idx, sub_idx)
+pending_prepart = None   # digit heading (e.g. CHAPTER 3) right before a Part line
 
 def consume_zone(j):
     """Consume opener-zone paras from j. Returns (zone_events, drop_idx)."""
@@ -234,6 +235,11 @@ while i < N:
         zev, dj = consume_zone(nxt)
         events.append(("CHAPTER_OPEN", {"numword":numword,"title":title_i,"sub":sub_i,"zone":zev}))  # title may be None (rare)
         events.append(("DROP", dj)); i = dj + 1; continue
+    # ----- digit divider heading right before a Part line (e.g. CHAPTER 3) -----
+    if re.match(r"^CHAPTER \d+$", t):
+        nj = next_ne(i + 1)
+        if nj is not None and is_partline(T[nj]):
+            pending_prepart = i; i += 1; continue
     # ----- part lines -----
     if is_partline(t):
         m = PART_RE.match(t)
@@ -243,7 +249,8 @@ while i < N:
         else:
             ptitle_i = next_ne(i + 1); ptitle = T[ptitle_i]; after = ptitle_i + 1
         zev, dj = consume_zone(after)
-        ev = {"num":num,"title":ptitle,"zone":zev,"chapter":pending_chapter,"idx":i}
+        ev = {"num":num,"title":ptitle,"zone":zev,"chapter":pending_chapter,"idx":i,"pre":pending_prepart}
+        pending_prepart = None
         pending_chapter = None
         events.append(("PART", ev))
         events.append(("DROP", dj)); i = dj + 1; continue
@@ -266,12 +273,12 @@ print("parts:", sum(1 for e in events if e[0]=="PART"))
 
 # ---------------------------------------------------------------- styles
 S = {
- "body": ParagraphStyle("body", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=18),
- "body0": ParagraphStyle("body0", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=0),
+ "body": ParagraphStyle("body", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=18, allowWidows=0, allowOrphans=0),
+ "body0": ParagraphStyle("body0", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=0, allowWidows=0, allowOrphans=0),
  "subhead": ParagraphStyle("subhead", fontName="EBG-Bold", fontSize=13, leading=16, alignment=TA_LEFT, spaceBefore=14, spaceAfter=6, keepWithNext=1),
- "shortquote": ParagraphStyle("shortquote", fontName="EBG-Italic", fontSize=11.5, leading=16, alignment=TA_CENTER, spaceBefore=8, spaceAfter=8),
- "scripture": ParagraphStyle("scripture", fontName="EBG-Italic", fontSize=11.5, leading=16.5, alignment=TA_CENTER, spaceBefore=10, spaceAfter=2),
- "scriptref": ParagraphStyle("scriptref", fontName="EBG", fontSize=10.5, leading=14, alignment=TA_CENTER, spaceBefore=0, spaceAfter=14),
+ "shortquote": ParagraphStyle("shortquote", fontName="EBG-Italic", fontSize=11.5, leading=16, alignment=TA_CENTER, spaceBefore=8, spaceAfter=8, allowWidows=0, allowOrphans=0),
+ "scripture": ParagraphStyle("scripture", fontName="EBG-Italic", fontSize=11.5, leading=16.5, alignment=TA_CENTER, spaceBefore=10, spaceAfter=2, allowWidows=0, allowOrphans=0),
+ "scriptref": ParagraphStyle("scriptref", fontName="EBG", fontSize=10.5, leading=14, alignment=TA_CENTER, spaceBefore=0, spaceAfter=14, allowWidows=0, allowOrphans=0),
  "openerHead": ParagraphStyle("openerHead", fontName="EBG", fontSize=13, leading=16, alignment=TA_CENTER, spaceAfter=10, keepWithNext=1),
  "openerTitle": ParagraphStyle("openerTitle", fontName="EBG-Medium", fontSize=30, leading=34, alignment=TA_CENTER, spaceAfter=12, keepWithNext=1),
  "openerSub": ParagraphStyle("openerSub", fontName="EBG-Italic", fontSize=13, leading=17, alignment=TA_CENTER, spaceAfter=16, keepWithNext=1),
@@ -326,23 +333,60 @@ class Rec(Flowable):
 RECORD = []
 
 def para_flow(idx, style):
+    p = Paragraph(runs_xml(Ps[idx]), style)
+    # Premium pagination: a short paragraph stays whole on one page, so a
+    # sentence never spills a lone line (often just a comma tail) onto the
+    # next page. Longer paragraphs split only under widow/orphan control.
+    try:
+        h = p.wrap(TEXTW, 10000)[1]
+    except Exception:
+        return p
+    if h <= style.leading * 6 and h < TEXTH * 0.9:
+        return KeepTogether([p])
+    return p
+def raw_para(idx, style):
     return Paragraph(runs_xml(Ps[idx]), style)
 def plain_para(text, style):
     return Paragraph(escape(text), style)
 
 def zone_flowables(zev):
-    out = []
-    for ev in zev:
-        k = ev[0]
+    out = []; zi = 0
+    while zi < len(zev):
+        ev = zev[zi]; k = ev[0]
         if k == "SCRIPTURE":
-            if ev[1] is not None: out.append(para_flow(ev[1], S["scripture"]))
-            if ev[2] is not None: out.append(plain_para(T[ev[2]], S["scriptref"]))
+            pair = []
+            if ev[1] is not None: pair.append(raw_para(ev[1], S["scripture"]))
+            if ev[2] is not None: pair.append(plain_para(T[ev[2]], S["scriptref"]))
+            if len(pair) == 2: out.append(KeepTogether(pair))
+            elif pair: out += pair
         elif k == "SUBHEAD":
-            out.append(plain_para(T[ev[1]], S["subhead"]))
+            if T[ev[1]] == "Amen.":
+                out.append(plain_para(T[ev[1]], S["subhead"]))
+            else:
+                heads = [plain_para(T[ev[1]], S["subhead"])]
+                j = zi + 1
+                while j < len(zev) and zev[j][0] == "SUBHEAD":
+                    heads.append(plain_para(T[zev[j][1]], S["subhead"])); j += 1
+                nxt = zev[j] if j < len(zev) else None
+                if nxt is not None and nxt[0] == "BODY0":
+                    bp = raw_para(nxt[1], S["body0"]); bh = measure(bp)
+                    need = bh if bh <= 99 else 33
+                    out.append(cond_heads(heads, need)); out += heads
+                    out.append(KeepTogether([bp]) if bh <= 99 else bp); zi = j
+                elif nxt is not None and nxt[0] == "SCRIPTURE":
+                    q = raw_para(nxt[1], S["scripture"]) if nxt[1] is not None else None
+                    r = plain_para(T[nxt[2]], S["scriptref"]) if nxt[2] is not None else None
+                    need = (measure(q) if q is not None else 0) + (measure(r) if r is not None else 0)
+                    out.append(cond_heads(heads, need)); out += heads
+                    pair = [x for x in (q, r) if x is not None]
+                    out.append(KeepTogether(pair) if len(pair) == 2 else pair[0]); zi = j
+                else:
+                    out.append(cond_heads(heads, 33)); out += heads; zi = j - 1
         elif k == "BODY0":
             out.append(para_flow(ev[1], S["body0"]))
         elif k == "PART_SUBTITLE":
             out.append(plain_para(T[ev[1]], S["openerSub"]))
+        zi += 1
     return out
 
 def centred_block(flowables_with_heights, frame_h=TEXTH):
@@ -353,6 +397,11 @@ def centred_block(flowables_with_heights, frame_h=TEXTH):
 def measure(p, width=TEXTW):
     w, h = p.wrap(width, 10000); return h
 
+def cond_heads(heads, need_after):
+    """Page-break guard so a heading is never stranded at a page foot:
+    if fewer than heads + following lines fit, start a fresh page first."""
+    return CondPageBreak(sum(measure(h) for h in heads) + need_after + 28)
+
 def build_story(blanks=frozenset()):
     story = []
     prev_kind = None
@@ -362,7 +411,9 @@ def build_story(blanks=frozenset()):
         if title is not None: fl.append(plain_para(title, S["openerTitle"]))
         if sub: fl.append(plain_para(sub, S["openerSub"]))
         return fl
-    for ev in events:
+    consumed = set()
+    for ei, ev in enumerate(events):
+        if ei in consumed: continue
         k = ev[0]
         if k == "TITLEPAGE":
             a = plain_para("THE", S["tTHE"]); b = plain_para("INVISIBLE", S["tMain"])
@@ -407,16 +458,50 @@ def build_story(blanks=frozenset()):
                 numword, ti_, si_ = d["chapter"]
                 if ti_ is not None:
                     story += opener_header(f"Chapter {numword}", T[ti_], T[si_] if si_ is not None else None)
+            if d.get("pre") is not None:
+                story.append(plain_para(T[d["pre"]], S["subhead"]))
             story += zone_flowables(d["zone"])
             prev_kind = "OPENER"; continue
         if k == "DROP":
             story.append(DropCapPara(T[ev[1]]))
             prev_kind = "DROP"; continue
         if k == "SUBHEAD":
-            story.append(plain_para(T[ev[1]], S["subhead"])); prev_kind = "SUBHEAD"; continue
+            if T[ev[1]] == "Amen.":
+                story.append(plain_para(T[ev[1]], S["subhead"])); prev_kind = "SUBHEAD"; continue
+            heads = [plain_para(T[ev[1]], S["subhead"])]
+            j = ei + 1
+            while j < len(events) and events[j][0] == "SUBHEAD":
+                heads.append(plain_para(T[events[j][1]], S["subhead"])); j += 1
+            nxt = events[j] if j < len(events) else None
+            grouped = False
+            if nxt is not None and nxt[0] == "BODY":
+                bp = raw_para(nxt[1], S["body0"]); bh = measure(bp)
+                need = bh if bh <= 99 else 33
+                story.append(cond_heads(heads, need)); story += heads
+                story.append(KeepTogether([bp]) if bh <= 99 else bp)
+                consumed.update(range(ei + 1, j + 1)); prev_kind = "BODY"; grouped = True
+            elif nxt is not None and nxt[0] == "SHORTQUOTE":
+                bp = raw_para(nxt[1], S["shortquote"])
+                story.append(cond_heads(heads, measure(bp))); story += heads
+                story.append(KeepTogether([bp]))
+                consumed.update(range(ei + 1, j + 1)); prev_kind = "SHORTQUOTE"; grouped = True
+            elif nxt is not None and nxt[0] == "SCRIPTURE":
+                q = raw_para(nxt[1], S["scripture"]) if nxt[1] is not None else None
+                r = plain_para(T[nxt[2]], S["scriptref"]) if nxt[2] is not None else None
+                need = (measure(q) if q is not None else 0) + (measure(r) if r is not None else 0)
+                story.append(cond_heads(heads, need)); story += heads
+                pair = [x for x in (q, r) if x is not None]
+                story.append(KeepTogether(pair) if len(pair) == 2 else pair[0])
+                consumed.update(range(ei + 1, j + 1)); prev_kind = "SCRIPTURE"; grouped = True
+            if not grouped:
+                story.append(cond_heads(heads, 33)); story += heads; prev_kind = "SUBHEAD"
+            continue
         if k == "SCRIPTURE":
-            if ev[1] is not None: story.append(para_flow(ev[1], S["scripture"]))
-            if ev[2] is not None: story.append(plain_para(T[ev[2]], S["scriptref"]))
+            pair = []
+            if ev[1] is not None: pair.append(raw_para(ev[1], S["scripture"]))
+            if ev[2] is not None: pair.append(plain_para(T[ev[2]], S["scriptref"]))
+            if len(pair) == 2: story.append(KeepTogether(pair))
+            elif pair: story += pair
             prev_kind = "SCRIPTURE"; continue
         if k == "SHORTQUOTE":
             story.append(para_flow(ev[1], S["shortquote"])); prev_kind = "SHORTQUOTE"; continue
