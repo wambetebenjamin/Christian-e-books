@@ -296,23 +296,32 @@ def render_walked(evts, idxs):
             body_render(eidx, 0)
             prev_was_head = False
 
-def render_opener_intro(zev):
-    """Intro page holds the chapter title block and its scripture; the
-    remaining content (e.g. Opening Reflection and the chapter text)
-    follows on the next page."""
-    cut = len(zev)
-    for i, e in enumerate(zev):
+def render_opener_intro(zev, force_break=False):
+    """Intro page holds ONLY the headline block (already drawn by the
+    caller) and its scripture — plain SCRIPTURE events plus a
+    'Key Scripture' heading with its quotation. Everything else in the
+    zone (Chapter Theme, Life Question, Opening Reflection, body text)
+    starts on the next page."""
+    intro = []; rest = []
+    i = 0
+    while i < len(zev):
+        e = zev[i]
         if e[0] == "SUBHEAD" and T[e[1]] == "Opening Reflection":
-            cut = i; break
-    if cut == len(zev):
-        cut = 0
-        while cut < len(zev) and zev[cut][0] == "SCRIPTURE":
-            cut += 1
-    if cut:
-        zone_render(zev[:cut])
-    if cut < len(zev):
+            rest.extend(zev[i:]); break
+        if e[0] == "SCRIPTURE":
+            intro.append(e)
+        elif e[0] == "SUBHEAD" and T[e[1]] == "Key Scripture" \
+                and i + 1 < len(zev) and zev[i + 1][0] == "SCRIPTURE":
+            intro.append(e); intro.append(zev[i + 1]); i += 1
+        else:
+            rest.append(e)
+        i += 1
+    if intro:
+        zone_render(intro)
+    if rest or (intro and force_break):
         new_page("body")
-        zone_render(zev[cut:])
+        if rest:
+            zone_render(rest)
 
 def zone_render(zev):
     zi = 0
@@ -403,7 +412,7 @@ for ei, ev in enumerate(events):
                           T[d["sub"]] if d["sub"] is not None else None)
         elif d["sub"] is not None:
             opener_header(f"Chapter {d['numword']}", None, T[d["sub"]])
-        render_opener_intro(d["zone"])
+        render_opener_intro(d["zone"], force_break=True)
         prev_kind = "OPENER"; continue
     if k == "PART":
         d = ev[1]
@@ -419,7 +428,7 @@ for ei, ev in enumerate(events):
                 opener_header(f"Chapter {numword}", T[ti_], T[si_] if si_ is not None else None)
         if d.get("pre") is not None:
             subhead_render(T[d["pre"]])
-        render_opener_intro(d["zone"])
+        render_opener_intro(d["zone"], force_break=True)
         prev_kind = "OPENER"; continue
     if k == "DROP":
         idxs = [ev[1]]
