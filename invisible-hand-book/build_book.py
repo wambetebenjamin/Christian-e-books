@@ -100,6 +100,10 @@ def consume_chapter_block(i):
             sub = j2; j2 = next_ne(j2 + 1)
     return title, sub, (j2 if j2 is not None else N)
 
+def is_numhead(i):
+    t = T[i]
+    return bool(t) and len(t) <= 95 and re.match(r"^\d+\.\s+\S", t) is not None
+
 def is_short_quote(i):
     t = T[i]
     if not t: return False
@@ -194,6 +198,7 @@ while i < N:
                 k = next_ne(i + 1); events.append(("SCRIPTURE", i, k)); i = k + 1; continue
             if BOLD[i]: events.append(("SUBHEAD", i)); i += 1; continue
             if is_short_quote(i): events.append(("SHORTQUOTE", i)); i += 1; continue
+            if is_numhead(i): events.append(("NUMHEAD", i)); i += 1; continue
             events.append(("BODY", i)); i += 1
         continue
     # ----- Introduction (plain, first time) -----
@@ -265,6 +270,8 @@ while i < N:
     # ----- short quoted lines -----
     if is_short_quote(i):
         events.append(("SHORTQUOTE", i)); i += 1; continue
+    if is_numhead(i):
+        events.append(("NUMHEAD", i)); i += 1; continue
     events.append(("BODY", i)); i += 1
 
 print("events:", len(events), "removed_sep:", removed_sep, "removed_blocks:", removed_blocks, "removed_words:", removed_words)
@@ -273,8 +280,8 @@ print("parts:", sum(1 for e in events if e[0]=="PART"))
 
 # ---------------------------------------------------------------- styles
 S = {
- "body": ParagraphStyle("body", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=18, allowWidows=0, allowOrphans=0),
- "body0": ParagraphStyle("body0", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_JUSTIFY, firstLineIndent=0, allowWidows=0, allowOrphans=0),
+ "body": ParagraphStyle("body", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_LEFT, firstLineIndent=18, allowWidows=0, allowOrphans=0),
+ "body0": ParagraphStyle("body0", fontName="EBG", fontSize=11, leading=16.5, alignment=TA_LEFT, firstLineIndent=0, allowWidows=0, allowOrphans=0),
  "subhead": ParagraphStyle("subhead", fontName="EBG-Bold", fontSize=13, leading=16, alignment=TA_LEFT, spaceBefore=14, spaceAfter=6, keepWithNext=1),
  "shortquote": ParagraphStyle("shortquote", fontName="EBG-Italic", fontSize=11.5, leading=16, alignment=TA_CENTER, spaceBefore=8, spaceAfter=8, allowWidows=0, allowOrphans=0),
  "scripture": ParagraphStyle("scripture", fontName="EBG-Italic", fontSize=11.5, leading=16.5, alignment=TA_CENTER, spaceBefore=10, spaceAfter=2, allowWidows=0, allowOrphans=0),
@@ -331,6 +338,7 @@ class Rec(Flowable):
         RECORD.append((self.label, self.canv.getPageNumber()))
 
 RECORD = []
+OPENER_PAGES = set()  # filled from pass 1; running header skipped on these pages
 
 def para_flow(idx, style):
     p = Paragraph(runs_xml(Ps[idx]), style)
@@ -341,7 +349,7 @@ def para_flow(idx, style):
         h = p.wrap(TEXTW, 10000)[1]
     except Exception:
         return p
-    if h <= style.leading * 6 and h < TEXTH * 0.9:
+    if h < TEXTH * 0.98:
         return KeepTogether([p])
     return p
 def raw_para(idx, style):
@@ -370,9 +378,8 @@ def zone_flowables(zev):
                 nxt = zev[j] if j < len(zev) else None
                 if nxt is not None and nxt[0] == "BODY0":
                     bp = raw_para(nxt[1], S["body0"]); bh = measure(bp)
-                    need = bh if bh <= 99 else 33
-                    out.append(cond_heads(heads, need)); out += heads
-                    out.append(KeepTogether([bp]) if bh <= 99 else bp); zi = j
+                    out.append(cond_heads(heads, bh)); out += heads
+                    out.append(KeepTogether([bp])); zi = j
                 elif nxt is not None and nxt[0] == "SCRIPTURE":
                     q = raw_para(nxt[1], S["scripture"]) if nxt[1] is not None else None
                     r = plain_para(T[nxt[2]], S["scriptref"]) if nxt[2] is not None else None
@@ -427,14 +434,14 @@ def build_story(blanks=frozenset()):
             prev_kind = "TITLE"; continue
         if k == "SECTION_OPEN":
             d = ev[1]
-            story.append(PageBreak())
+            story.append(PageBreak()); story.append(Rec("opener"))
             story += opener_header(d["head"], T[d["title"]] if d["title"] is not None else None,
                                     T[d["quote"]] if d["quote"] else None)
             story += zone_flowables(d["zone"])
             prev_kind = "OPENER"; continue
         if k == "CHAPTER_OPEN":
             d = ev[1]
-            story.append(PageBreak())
+            story.append(PageBreak()); story.append(Rec("opener"))
             if d["title"] is not None:
                 story += opener_header(f"Chapter {d['numword']}", T[d["title"]],
                                         T[d["sub"]] if d["sub"] is not None else None)
@@ -452,7 +459,7 @@ def build_story(blanks=frozenset()):
             hh = measure(lab) + 8 + measure(tit)
             inner = [Rec(label), Spacer(1, max(0, (TEXTH - hh) / 2) + 18), lab, Spacer(1, 8), tit]
             story.append(KeepTogether(inner))
-            story.append(PageBreak())
+            story.append(PageBreak()); story.append(Rec("opener"))
             # opener page: chapter header if first part of chapter
             if d["chapter"]:
                 numword, ti_, si_ = d["chapter"]
@@ -476,9 +483,8 @@ def build_story(blanks=frozenset()):
             grouped = False
             if nxt is not None and nxt[0] == "BODY":
                 bp = raw_para(nxt[1], S["body0"]); bh = measure(bp)
-                need = bh if bh <= 99 else 33
-                story.append(cond_heads(heads, need)); story += heads
-                story.append(KeepTogether([bp]) if bh <= 99 else bp)
+                story.append(cond_heads(heads, bh)); story += heads
+                story.append(KeepTogether([bp]))
                 consumed.update(range(ei + 1, j + 1)); prev_kind = "BODY"; grouped = True
             elif nxt is not None and nxt[0] == "SHORTQUOTE":
                 bp = raw_para(nxt[1], S["shortquote"])
@@ -505,17 +511,34 @@ def build_story(blanks=frozenset()):
             prev_kind = "SCRIPTURE"; continue
         if k == "SHORTQUOTE":
             story.append(para_flow(ev[1], S["shortquote"])); prev_kind = "SHORTQUOTE"; continue
+        if k == "NUMHEAD":
+            st = S["body0"] if prev_kind in ("SUBHEAD", "SCRIPTURE", "SHORTQUOTE") else S["body"]
+            raw = raw_para(ev[1], st); bh = measure(raw)
+            nxt = events[ei + 1] if ei + 1 < len(events) else None
+            if nxt is not None and nxt[0] == "BODY":
+                bp = raw_para(nxt[1], S["body0"])
+                story.append(CondPageBreak(bh + measure(bp) + 20))
+                story.append(KeepTogether([raw])); story.append(KeepTogether([bp]))
+                consumed.add(ei + 1); prev_kind = "BODY"; continue
+            story.append(CondPageBreak(bh + 40)); story.append(KeepTogether([raw])); prev_kind = "BODY"; continue
         if k == "BODY":
             st = S["body0"] if prev_kind in ("SUBHEAD","SCRIPTURE","SHORTQUOTE") else S["body"]
             story.append(para_flow(ev[1], st)); prev_kind = "BODY"; continue
     return story
 
 # ---------------------------------------------------------------- doc with parity templates
-def folio(canv, doc):
-    n = canv.getPageNumber() - 1
-    if n >= 1:
-        canv.saveState(); canv.setFont("EBG", 9); canv.setFillColor(black)
-        canv.drawCentredString(PW / 2, 34, str(n)); canv.restoreState()
+def decor(canv, doc):
+    page = canv.getPageNumber()
+    if page <= 1: return
+    canv.saveState(); canv.setFont("EBG", 9); canv.setFillColor(black)
+    canv.drawCentredString(PW / 2, 34, str(page - 1))  # footer folio
+    if page not in OPENER_PAGES:  # running header (suppressed on chapter openers)
+        y = PH - 36
+        if doc.pageTemplate is not None and doc.pageTemplate.id == "L":
+            canv.drawString(M_OUT, y, "THE INVISIBLE HAND")
+        else:
+            canv.drawRightString(PW - M_OUT, y, "CYNTHIA MAMAS ROBERT")
+    canv.restoreState()
 
 class ParityDoc(BaseDocTemplate):
     def _setPageTemplate(self):
@@ -538,8 +561,8 @@ def make_doc(path):
     frC = Frame((PW - TEXTW) / 2, M_BOT, TEXTW, TEXTH, id="C", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     doc.addPageTemplates([
         PageTemplate(id="C", frames=[frC]),
-        PageTemplate(id="R", frames=[frR], onPage=folio),
-        PageTemplate(id="L", frames=[frL], onPage=folio),
+        PageTemplate(id="R", frames=[frR], onPage=decor),
+        PageTemplate(id="L", frames=[frL], onPage=decor),
     ])
     return doc
 
@@ -547,8 +570,11 @@ def make_doc(path):
 RECORD.clear()
 make_doc("/tmp/pass1.pdf").build(build_story())
 print("pass1 part pages:", RECORD)
+OPENER_PAGES.update(pg for lab, pg in RECORD if lab == "opener")
+print("opener pages (no running header):", len(OPENER_PAGES))
 offset = 0; blanks = set()
 for label, page in RECORD:
+    if not label.startswith("part@"): continue
     adj = page + offset
     if adj % 2 == 1:
         blanks.add(label); offset += 1
