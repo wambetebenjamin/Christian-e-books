@@ -351,7 +351,6 @@ for ei, ev in enumerate(events):
         draw_lines(wrap(tokens_plain("HAND"), "EBGM", 44, lambda li: TW), "EBGM", 44, 50, "C")
         pdf.set_y(pdf.get_y() + 30)
         centred_text("Cynthia Mamas Robert", "EBG", "", 14, 18)
-        new_page("blank")
         prev_kind = "TITLE"; continue
     if k == "SECTION_OPEN":
         d = ev[1]
@@ -372,8 +371,6 @@ for ei, ev in enumerate(events):
         prev_kind = "OPENER"; continue
     if k == "PART":
         d = ev[1]
-        if (pdf.page_no() + 1) % 2 == 1:
-            new_page("blank")
         new_page("part")
         lab_lines = wrap(tokens_plain(f"Part {d['num']}"), "Caveat", 20, lambda li: TW)
         tit_lines = wrap(tokens_plain(d["title"]), "Caveat", 40, lambda li: TW)
