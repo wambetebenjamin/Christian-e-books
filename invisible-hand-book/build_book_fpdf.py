@@ -63,13 +63,10 @@ def new_page(kind):
     if kind in ("opener", "body") and pno > 1:
         pdf.set_font("EBG", "", 9)
         if kind == "body":
-            if pno % 2 == 0:
-                pdf.text(pdf.x0, 44, "THE INVISIBLE HAND")
-            else:
-                t = "CYNTHIA MAMAS ROBERT"
-                pdf.text(pdf.x0 + TW - w_of(t, "EBG", "", 9), 44, t)
+            pdf.text(pdf.x0, 44, "THE INVISIBLE HAND")
+        pdf.text(pdf.x0, PH - 34, "Cynthia Mamas Robert")
         fol = str(pno - 1)
-        pdf.text((PW - w_of(fol, "EBG", "", 9)) / 2, PH - 34, fol)
+        pdf.text(pdf.x0 + TW - w_of(fol, "EBG", "", 9), PH - 34, fol)
     pdf.set_xy(pdf.x0, M_TOP)
     pdf.cur_kind = kind
 
@@ -143,8 +140,10 @@ def para_height(toks, family, size, leading, indent=0, sb=0, sa=0, cap=False):
     return sb + sa + max(len(lines), 3 if cap else 0) * leading, lines, capw
 
 def render_para(idx, family="EBG", size=11, leading=16.5, align="L", indent=0,
-                sb=0, sa=0, dropcap=False):
+                sb=0, sa=0, dropcap=False, force=None):
     toks = tokens_of(idx)
+    if force is not None:
+        toks = [(w, force) for w, _st in toks]
     cap = None
     if dropcap and toks:
         w0, st0 = toks[0]
@@ -166,8 +165,9 @@ def render_text_para(text, family, style, size, leading, align="L", indent=0, sb
 def centred_text(text, family, style, size, leading, sb=0, sa=0):
     render_text_para(text, family, style, size, leading, "C", 0, sb, sa)
 
-def body_render(idx, indent):
-    render_para(idx, "EBG", 11, 16.5, "L", indent, 0, 0)
+def body_render(idx, indent=0):
+    # All content starts at the same left margin (no first-line indent).
+    render_para(idx, "EBG", 11, 16.5, "L", 0, 0, 0)
 
 def subhead_render(text):
     render_text_para(text, "EBG", "B", 13, 16, "L", 0, 14, 6)
@@ -177,7 +177,7 @@ def scripture_render(qidx, ridx):
     rh = 14 + 14 if ridx is not None else 0
     ensure(qh + rh)
     if qidx is not None:
-        render_para(qidx, "EBG", 11.5, 16.5, "C", 0, 10, 2)
+        render_para(qidx, "EBG", 11.5, 16.5, "C", 0, 10, 2, force="I")
     if ridx is not None:
         render_text_para(T[ridx], "EBG", "", 10.5, 14, "C", 0, 0, 14)
 
@@ -198,10 +198,10 @@ def render_walked(evts, idxs):
     for ix in idxs:
         ek, eidx = evts[ix][0], evts[ix][1]
         if ek == "NUMHEAD":
-            render_para(eidx, "EBG", 11, 16.5, "L", 0 if prev_was_head else 18, 0, 0)
+            render_para(eidx, "EBG", 11, 16.5, "L", 0, 0, 0)
             prev_was_head = True
         else:
-            body_render(eidx, 0 if prev_was_head else 18)
+            body_render(eidx, 0)
             prev_was_head = False
 
 def zone_render(zev):
@@ -324,7 +324,7 @@ for ei, ev in enumerate(events):
             sh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16, 0, 8, 8)[0]
             ensure(head_h + sh + 10)
             for h in heads: subhead_render(T[h])
-            render_para(nxt[1], "EBG", 11.5, 16, "C", 0, 8, 8)
+            render_para(nxt[1], "EBG", 11.5, 16, "C", 0, 8, 8, force="I")
             consumed.update(range(ei + 1, j + 1)); prev_kind = "SHORTQUOTE"
         elif nxt is not None and nxt[0] == "SCRIPTURE":
             qh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16.5, 0, 10, 2)[0] if nxt[1] is not None else 0
@@ -338,7 +338,7 @@ for ei, ev in enumerate(events):
             prev_kind = "SUBHEAD"
         continue
     if k == "NUMHEAD":
-        st_indent = 0 if prev_kind in ("SUBHEAD", "SCRIPTURE", "SHORTQUOTE") else 18
+        st_indent = 0
         hh = bh_of(ev[1])
         nxt = events[ei + 1] if ei + 1 < len(events) else None
         if nxt is not None and nxt[0] in ("BODY", "NUMHEAD"):
@@ -353,10 +353,9 @@ for ei, ev in enumerate(events):
     if k == "SCRIPTURE":
         scripture_render(ev[1], ev[2]); prev_kind = "SCRIPTURE"; continue
     if k == "SHORTQUOTE":
-        render_para(ev[1], "EBG", 11.5, 16, "C", 0, 8, 8); prev_kind = "SHORTQUOTE"; continue
+        render_para(ev[1], "EBG", 11.5, 16, "C", 0, 8, 8, force="I"); prev_kind = "SHORTQUOTE"; continue
     if k == "BODY":
-        indent = 0 if prev_kind in ("SUBHEAD", "SCRIPTURE", "SHORTQUOTE") else 18
-        body_render(ev[1], indent); prev_kind = "BODY"; continue
+        body_render(ev[1], 0); prev_kind = "BODY"; continue
 
 pdf.output(OUT)
 print("wrote", OUT, "pages:", pdf.page_no())
