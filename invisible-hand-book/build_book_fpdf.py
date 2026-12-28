@@ -19,20 +19,6 @@ exec(_src[:_cut], _g)
 events, T, Ps = _g["events"], _g["T"], _g["Ps"]
 print("events:", len(events), "parts:", sum(1 for e in events if e[0] == "PART"))
 
-BULLET_NUM = {}
-def _number_bullets(evts):
-    n = 0
-    for e in evts:
-        if e[0] in ("BODY", "BODY0") and len(e) > 1 and isinstance(e[1], int) \
-                and T[e[1]].lstrip()[:1] in ("*", "•"):
-            n += 1; BULLET_NUM[e[1]] = n
-        else:
-            n = 0
-_number_bullets(events)
-for _e in events:
-    if len(_e) > 1 and isinstance(_e[1], dict) and isinstance(_e[1].get("zone"), list):
-        _number_bullets(_e[1]["zone"])
-
 def merge_runs(evts, kind):
     """Coalesce consecutive body paragraphs into one flowing run: short
     sentence-paragraphs then read continuously (wrapping within lines)
@@ -135,10 +121,8 @@ def tokens_of(idx):
         st = "BI" if (r.bold and r.italic) else ("B" if r.bold else ("I" if r.italic else ""))
         for w in txt.split():
             out.append((w, st))
-    if out and out[0][0] in ("*", "•"):
+    if out and out[0][0] in ("*", "•", "-", "—", "–"):
         out = out[1:]
-    if idx in BULLET_NUM:
-        out = [(f"{BULLET_NUM[idx]}.", "")] + out
     return out
 
 def tokens_plain(text, style=""):
@@ -239,29 +223,7 @@ def flow_height(idxs, dropcap=False):
         return TW - (capw + 10 if (dropcap and li < 3) else 0)
     return len(wrap(toks, "EBG", 11, wf)) * 16.5
 
-def reserve_after(evts, ix):
-    """Bottom space to keep free after evts[ix] when a scripture quotation
-    or short centred saying follows, so the quote starts on the same page
-    as its introduction instead of opening the next page."""
-    if ix + 1 >= len(evts):
-        return 0
-    e = evts[ix + 1]
-    if e[0] == "SCRIPTURE" and e[1] is not None:
-        toks = [(w, "I") for w, _st in tokens_of(e[1])]
-        nl = len(wrap(toks, "EBG", 11.5, lambda li: TW))
-        if nl <= 2 and e[2] is not None:
-            return 10 + nl * 16.5 + 30
-        return 43
-    if e[0] == "SHORTQUOTE":
-        total = 17  # one line of slack for the line grid
-        j = ix + 1
-        while j < len(evts) and evts[j][0] == "SHORTQUOTE":
-            total += para_height(tokens_of(evts[j][1]), "EBG", 11.5, 16, 0, 8, 8)[0]
-            j += 1
-        return total
-    return 0
-
-def flow_render(idxs, dropcap=False, reserve=0):
+def flow_render(idxs, dropcap=False):
     """Render merged paragraphs as ONE continuous flowing paragraph,
     justified (both margins straight, as in the reference spreads),
     breaking across pages at line level."""
@@ -277,10 +239,8 @@ def flow_render(idxs, dropcap=False, reserve=0):
     if cap:
         pdf.set_font("EBG", "", 60); pdf.text(pdf.x0, y + 41, cap)
     for li, line in enumerate(lines):
-        limit = M_TOP + TH - reserve + 0.5
-        if y + 16.5 > limit or (len(lines) - li == 2 and y + 33 > limit):
+        if y + 16.5 > M_TOP + TH + 0.5:
             new_page("body"); y = pdf.get_y()
-            reserve = 0
         xoff = (capw + 10) if (cap and li < 3) else 0
         lw = line_width(line, "EBG", 11)
         extra = 0
@@ -298,31 +258,13 @@ def subhead_render(text):
     render_text_para(text, "EBG", "B", 13, 16, "L", 0, 14, 6)
 
 def scripture_render(qidx, ridx):
-    """Centred italic quotation flowing line-by-line, so it starts on the
-    page of its chapter intro/heading instead of opening a fresh page.
-    The reference follows its final lines, leading dash removed."""
-    REF_H = 30
+    qh, _, _ = para_height(tokens_of(qidx), "EBG", 11.5, 16.5, 0, 10, 2) if qidx is not None else (0, [], 0)
+    rh = 14 + 14 if ridx is not None else 0
+    ensure(qh + rh)
     if qidx is not None:
-        toks = [(w, "I") for w, _st in tokens_of(qidx)]
-        lines = wrap(toks, "EBG", 11.5, lambda li: TW)
-        y = pdf.get_y() + 10
-        for li, line in enumerate(lines):
-            remaining = len(lines) - li
-            if y + 16.5 > M_TOP + TH + 0.5 or \
-                    (ridx is not None and remaining <= 2 and
-                     y + 16.5 * remaining + REF_H > M_TOP + TH + 0.5):
-                new_page("body"); y = pdf.get_y()
-            lw = line_width(line, "EBG", 11.5)
-            x = pdf.x0 + (TW - lw) / 2
-            baseline = y + 11.5 * 0.78
-            for word, st in line:
-                pdf.set_font("EBG", st, 11.5); pdf.text(x, baseline, word)
-                x += w_of(word, "EBG", st, 11.5) + w_of(" ", "EBG", st, 11.5)
-            y += 16.5
-        pdf.set_xy(pdf.x0, y + 2)
+        render_para(qidx, "EBG", 11.5, 16.5, "C", 0, 10, 2, force="I")
     if ridx is not None:
-        ref = re.sub(r"^\s*[—–-]\s*", "", T[ridx])
-        render_text_para(ref, "EBG", "", 10.5, 14, "C", 0, 0, 14)
+        render_text_para(re.sub(r"^\s*[—–-]\s*", "", T[ridx]), "EBG", "", 10.5, 14, "C", 0, 0, 14)
 
 def bh_of(idx):
     return para_height(tokens_of(idx), "EBG", 11, 16.5)[0]
@@ -341,7 +283,7 @@ def walk_guard(evts, start):
         if h > 33: break
     return need, j - 1
 
-def render_walked(evts, idxs, tail_reserve=0):
+def render_walked(evts, idxs):
     prev_was_head = True
     for ix in idxs:
         ek, eidx = evts[ix][0], evts[ix][1]
@@ -349,15 +291,30 @@ def render_walked(evts, idxs, tail_reserve=0):
             render_para(eidx, "EBG", 11, 16.5, "L", 0, 0, 0)
             prev_was_head = True
         elif ek in ("FLOW", "FLOW0"):
-            r = reserve_after(evts, ix)
-            if ix == idxs[-1] and ix == len(evts) - 1:
-                r = max(r, tail_reserve)
-            flow_render(eidx, reserve=r); prev_was_head = False
+            flow_render(eidx); prev_was_head = False
         else:
             body_render(eidx, 0)
             prev_was_head = False
 
-def zone_render(zev, tail_reserve=0):
+def render_opener_intro(zev):
+    """Intro page holds the chapter title block and its scripture; the
+    remaining content (e.g. Opening Reflection and the chapter text)
+    follows on the next page."""
+    cut = len(zev)
+    for i, e in enumerate(zev):
+        if e[0] == "SUBHEAD" and T[e[1]] == "Opening Reflection":
+            cut = i; break
+    if cut == len(zev):
+        cut = 0
+        while cut < len(zev) and zev[cut][0] == "SCRIPTURE":
+            cut += 1
+    if cut:
+        zone_render(zev[:cut])
+    if cut < len(zev):
+        new_page("body")
+        zone_render(zev[cut:])
+
+def zone_render(zev):
     zi = 0
     while zi < len(zev):
         ev = zev[zi]; k = ev[0]
@@ -373,13 +330,13 @@ def zone_render(zev, tail_reserve=0):
             head_h = 36 * len(heads)
             if nxt is not None and nxt[0] in ("BODY0", "FLOW0"):
                 need, last = walk_guard(zev, j)
-                ensure(head_h + need + reserve_after(zev, last) + 10)
+                ensure(head_h + need + 10)
                 for h in heads: subhead_render(T[h])
-                render_walked(zev, list(range(j, last + 1)), tail_reserve)
+                render_walked(zev, list(range(j, last + 1)))
                 zi = last + 1
             elif nxt is not None and nxt[0] == "SCRIPTURE":
                 qh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16.5, 0, 10, 2)[0] if nxt[1] is not None else 0
-                ensure(head_h + min(qh, 33) + 10)
+                ensure(head_h + qh + (28 if nxt[2] is not None else 0) + 10)
                 for h in heads: subhead_render(T[h])
                 scripture_render(nxt[1], nxt[2]); zi = j + 1
             else:
@@ -395,16 +352,10 @@ def zone_render(zev, tail_reserve=0):
             if len(idxs) == 1:
                 render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
             else:
-                _r = reserve_after(zev, zi + adv - 1)
-                if zi + adv - 1 == len(zev) - 1:
-                    _r = max(_r, tail_reserve)
-                flow_render(idxs, dropcap=True, reserve=_r)
+                flow_render(idxs, dropcap=True)
             zi += adv
         elif k == "FLOW0":
-            _r = reserve_after(zev, zi)
-            if zi == len(zev) - 1:
-                _r = max(_r, tail_reserve)
-            flow_render(ev[1], reserve=_r); zi += 1
+            flow_render(ev[1]); zi += 1
         elif k == "BODY0":
             body_render(ev[1], 0); zi += 1
         elif k == "PART_SUBTITLE":
@@ -442,7 +393,7 @@ for ei, ev in enumerate(events):
         new_page("opener")
         opener_header(d["head"], T[d["title"]] if d["title"] is not None else None,
                       T[d["quote"]] if d["quote"] else None)
-        zone_render(d["zone"], tail_reserve=reserve_after(events, ei))
+        render_opener_intro(d["zone"])
         prev_kind = "OPENER"; continue
     if k == "CHAPTER_OPEN":
         d = ev[1]
@@ -452,7 +403,7 @@ for ei, ev in enumerate(events):
                           T[d["sub"]] if d["sub"] is not None else None)
         elif d["sub"] is not None:
             opener_header(f"Chapter {d['numword']}", None, T[d["sub"]])
-        zone_render(d["zone"], tail_reserve=reserve_after(events, ei))
+        render_opener_intro(d["zone"])
         prev_kind = "OPENER"; continue
     if k == "PART":
         d = ev[1]
@@ -468,7 +419,7 @@ for ei, ev in enumerate(events):
                 opener_header(f"Chapter {numword}", T[ti_], T[si_] if si_ is not None else None)
         if d.get("pre") is not None:
             subhead_render(T[d["pre"]])
-        zone_render(d["zone"], tail_reserve=reserve_after(events, ei))
+        render_opener_intro(d["zone"])
         prev_kind = "OPENER"; continue
     if k == "DROP":
         idxs = [ev[1]]
@@ -477,7 +428,7 @@ for ei, ev in enumerate(events):
         if len(idxs) == 1:
             render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
         else:
-            flow_render(idxs, dropcap=True, reserve=reserve_after(events, ei + 1))
+            flow_render(idxs, dropcap=True)
         prev_kind = "BODY"; continue
     if k == "SUBHEAD":
         if T[ev[1]] == "Amen.":
@@ -489,7 +440,7 @@ for ei, ev in enumerate(events):
         head_h = 36 * len(heads)
         if nxt is not None and nxt[0] in ("BODY", "NUMHEAD", "FLOW"):
             need, last = walk_guard(events, j)
-            ensure(head_h + need + reserve_after(events, last) + 10)
+            ensure(head_h + need + 10)
             for h in heads: subhead_render(T[h])
             render_walked(events, list(range(j, last + 1)))
             consumed.update(range(ei + 1, last + 1)); prev_kind = "BODY"
@@ -501,7 +452,7 @@ for ei, ev in enumerate(events):
             consumed.update(range(ei + 1, j + 1)); prev_kind = "SHORTQUOTE"
         elif nxt is not None and nxt[0] == "SCRIPTURE":
             qh = para_height(tokens_of(nxt[1]), "EBG", 11.5, 16.5, 0, 10, 2)[0] if nxt[1] is not None else 0
-            ensure(head_h + min(qh, 33) + 10)
+            ensure(head_h + qh + (28 if nxt[2] is not None else 0) + 10)
             for h in heads: subhead_render(T[h])
             scripture_render(nxt[1], nxt[2])
             consumed.update(range(ei + 1, j + 1)); prev_kind = "SCRIPTURE"
@@ -516,7 +467,7 @@ for ei, ev in enumerate(events):
         nxt = events[ei + 1] if ei + 1 < len(events) else None
         if nxt is not None and nxt[0] in ("BODY", "NUMHEAD", "FLOW"):
             need, last = walk_guard(events, ei + 1)
-            ensure(hh + need + reserve_after(events, last) + 28)
+            ensure(hh + need + 28)
             render_para(ev[1], "EBG", 11, 16.5, "L", st_indent, 0, 0)
             render_walked(events, list(range(ei + 1, last + 1)))
             consumed.update(range(ei + 1, last + 1)); prev_kind = "BODY"; continue
@@ -528,7 +479,7 @@ for ei, ev in enumerate(events):
     if k == "SHORTQUOTE":
         render_para(ev[1], "EBG", 11.5, 16, "C", 0, 8, 8, force="I"); prev_kind = "SHORTQUOTE"; continue
     if k == "FLOW":
-        flow_render(ev[1], reserve=reserve_after(events, ei)); prev_kind = "BODY"; continue
+        flow_render(ev[1]); prev_kind = "BODY"; continue
     if k == "BODY":
         body_render(ev[1], 0); prev_kind = "BODY"; continue
 
