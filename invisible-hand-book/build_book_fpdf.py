@@ -2,8 +2,7 @@
 """THE INVISIBLE HAND — phone-compatible single-PDF builder (fpdf2).
 
 Same typesetting as build_book.py (6x9, EB Garamond, handwritten Part
-pages, drop-cap openers, running header + footer folio, left-aligned
-paragraphs kept whole), but produced with fpdf2 (full standard font
+pages, drop-cap openers, running header + footer folio, continuous flowing paragraphs), but produced with fpdf2 (full standard font
 embedding) because some phone viewers reject the ReportLab output.
 The manuscript parser/events are reused from build_book.py."""
 import os, re
@@ -19,6 +18,28 @@ _g = {"__file__": os.path.join(ROOT, "build_book.py")}
 exec(_src[:_cut], _g)
 events, T, Ps = _g["events"], _g["T"], _g["Ps"]
 print("events:", len(events), "parts:", sum(1 for e in events if e[0] == "PART"))
+
+def merge_runs(evts, kind):
+    """Coalesce consecutive body paragraphs into one flowing run: short
+    sentence-paragraphs then read continuously (wrapping within lines)
+    instead of one sentence per line. Bullet paragraphs stay separate."""
+    out = []; run = []
+    def flush():
+        nonlocal run
+        if run:
+            out.append(("FLOW" if kind == "BODY" else "FLOW0", run)); run = []
+    for e in evts:
+        if e[0] == kind and not T[e[1]].lstrip().startswith("*"):
+            run.append(e[1])
+        else:
+            flush(); out.append(e)
+    flush()
+    return out
+
+events = merge_runs(events, "BODY")
+for _e in events:
+    if len(_e) > 1 and isinstance(_e[1], dict) and isinstance(_e[1].get("zone"), list):
+        _e[1]["zone"] = merge_runs(_e[1]["zone"], "BODY0")
 
 PW, PH = 432.0, 648.0
 M_TOP, M_BOT = 54.0, 54.0
@@ -169,6 +190,45 @@ def body_render(idx, indent=0):
     # All content starts at the same left margin (no first-line indent).
     render_para(idx, "EBG", 11, 16.5, "L", 0, 0, 0)
 
+def flow_tokens(idxs):
+    toks = []
+    for ix in idxs:
+        toks += tokens_of(ix)
+    return toks
+
+def flow_height(idxs, dropcap=False):
+    toks = flow_tokens(idxs); capw = 0
+    if dropcap and toks:
+        capw = w_of(toks[0][0][0], "EBG", "", 60)
+    def wf(li):
+        return TW - (capw + 10 if (dropcap and li < 3) else 0)
+    return len(wrap(toks, "EBG", 11, wf)) * 16.5
+
+def flow_render(idxs, dropcap=False):
+    """Render merged paragraphs as ONE continuous flowing paragraph,
+    breaking across pages at line level (no one-sentence-per-line)."""
+    toks = flow_tokens(idxs); cap = None; capw = 0
+    if dropcap and toks:
+        w0, st0 = toks[0]
+        capw = w_of(w0[0], "EBG", "", 60); cap = w0[0]
+        toks = [(w0[1:], st0)] + toks[1:] if len(w0) > 1 else toks[1:]
+    def wf(li):
+        return TW - (capw + 10 if (cap and li < 3) else 0)
+    lines = wrap(toks, "EBG", 11, wf)
+    y = pdf.get_y()
+    if cap:
+        pdf.set_font("EBG", "", 60); pdf.text(pdf.x0, y + 41, cap)
+    for li, line in enumerate(lines):
+        if y + 16.5 > M_TOP + TH + 0.5:
+            new_page("body"); y = pdf.get_y()
+        x = pdf.x0 + ((capw + 10) if (cap and li < 3) else 0)
+        baseline = y + 11 * 0.78
+        for word, st in line:
+            pdf.set_font("EBG", st, 11); pdf.text(x, baseline, word)
+            x += w_of(word, "EBG", st, 11) + w_of(" ", "EBG", st, 11)
+        y += 16.5
+    pdf.set_xy(pdf.x0, y)
+
 def subhead_render(text):
     render_text_para(text, "EBG", "B", 13, 16, "L", 0, 14, 6)
 
@@ -185,10 +245,15 @@ def bh_of(idx):
     return para_height(tokens_of(idx), "EBG", 11, 16.5)[0]
 
 def walk_guard(evts, start):
-    """Sum heights of following BODY/NUMHEAD/BODY0 paras, stopping after
-    (and including) the first para taller than 2 lines (33pt)."""
+    """Height needed after a heading so it is never stranded: following
+    body/flow content, counting a flowing block as its first two lines
+    (the block itself may break across pages)."""
     need = 0; j = start; cnt = 0
-    while j < len(evts) and evts[j][0] in ("BODY", "NUMHEAD", "BODY0") and cnt < 5:
+    while j < len(evts) and evts[j][0] in ("BODY", "NUMHEAD", "BODY0", "FLOW", "FLOW0") and cnt < 5:
+        if evts[j][0] in ("FLOW", "FLOW0"):
+            h = flow_height(evts[j][1]); need += min(h, 33); cnt += 1; j += 1
+            if h > 33: break
+            continue
         h = bh_of(evts[j][1]); need += h; cnt += 1; j += 1
         if h > 33: break
     return need, j - 1
@@ -200,6 +265,8 @@ def render_walked(evts, idxs):
         if ek == "NUMHEAD":
             render_para(eidx, "EBG", 11, 16.5, "L", 0, 0, 0)
             prev_was_head = True
+        elif ek in ("FLOW", "FLOW0"):
+            flow_render(eidx); prev_was_head = False
         else:
             body_render(eidx, 0)
             prev_was_head = False
@@ -218,7 +285,7 @@ def zone_render(zev):
                 heads.append(zev[j][1]); j += 1
             nxt = zev[j] if j < len(zev) else None
             head_h = 36 * len(heads)
-            if nxt is not None and nxt[0] == "BODY0":
+            if nxt is not None and nxt[0] in ("BODY0", "FLOW0"):
                 need, last = walk_guard(zev, j)
                 ensure(head_h + need + 10)
                 for h in heads: subhead_render(T[h])
@@ -233,6 +300,19 @@ def zone_render(zev):
                 ensure(head_h + 40)
                 for h in heads: subhead_render(T[h])
                 zi = j
+        elif k == "DROP":
+            idxs = [ev[1]]; adv = 1
+            if zi + 1 < len(zev) and zev[zi + 1][0] == "FLOW0":
+                idxs += zev[zi + 1][1]; adv = 2
+            elif zi + 1 < len(zev) and zev[zi + 1][0] == "BODY0":
+                idxs.append(zev[zi + 1][1]); adv = 2
+            if len(idxs) == 1:
+                render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
+            else:
+                flow_render(idxs, dropcap=True)
+            zi += adv
+        elif k == "FLOW0":
+            flow_render(ev[1]); zi += 1
         elif k == "BODY0":
             body_render(ev[1], 0); zi += 1
         elif k == "PART_SUBTITLE":
@@ -304,8 +384,14 @@ for ei, ev in enumerate(events):
         zone_render(d["zone"])
         prev_kind = "OPENER"; continue
     if k == "DROP":
-        render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
-        prev_kind = "DROP"; continue
+        idxs = [ev[1]]
+        if ei + 1 < len(events) and events[ei + 1][0] == "FLOW" and (ei + 1) not in consumed:
+            idxs += events[ei + 1][1]; consumed.add(ei + 1)
+        if len(idxs) == 1:
+            render_para(ev[1], "EBG", 11, 16.5, "L", 0, 0, 0, dropcap=True)
+        else:
+            flow_render(idxs, dropcap=True)
+        prev_kind = "BODY"; continue
     if k == "SUBHEAD":
         if T[ev[1]] == "Amen.":
             subhead_render(T[ev[1]]); prev_kind = "SUBHEAD"; continue
@@ -314,7 +400,7 @@ for ei, ev in enumerate(events):
             heads.append(events[j][1]); j += 1
         nxt = events[j] if j < len(events) else None
         head_h = 36 * len(heads)
-        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD"):
+        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD", "FLOW"):
             need, last = walk_guard(events, j)
             ensure(head_h + need + 10)
             for h in heads: subhead_render(T[h])
@@ -341,7 +427,7 @@ for ei, ev in enumerate(events):
         st_indent = 0
         hh = bh_of(ev[1])
         nxt = events[ei + 1] if ei + 1 < len(events) else None
-        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD"):
+        if nxt is not None and nxt[0] in ("BODY", "NUMHEAD", "FLOW"):
             need, last = walk_guard(events, ei + 1)
             ensure(hh + need + 28)
             render_para(ev[1], "EBG", 11, 16.5, "L", st_indent, 0, 0)
@@ -354,6 +440,8 @@ for ei, ev in enumerate(events):
         scripture_render(ev[1], ev[2]); prev_kind = "SCRIPTURE"; continue
     if k == "SHORTQUOTE":
         render_para(ev[1], "EBG", 11.5, 16, "C", 0, 8, 8, force="I"); prev_kind = "SHORTQUOTE"; continue
+    if k == "FLOW":
+        flow_render(ev[1]); prev_kind = "BODY"; continue
     if k == "BODY":
         body_render(ev[1], 0); prev_kind = "BODY"; continue
 
