@@ -41,6 +41,22 @@ for _e in events:
     if len(_e) > 1 and isinstance(_e[1], dict) and isinstance(_e[1].get("zone"), list):
         _e[1]["zone"] = merge_runs(_e[1]["zone"], "BODY0")
 
+def absorb_amen(evts, flowkind):
+    """Fold a lone 'Amen.' heading into the flowing paragraph above it,
+    so it never sits by itself at the top of a page."""
+    out = []
+    for e in evts:
+        if e[0] == "SUBHEAD" and T[e[1]] == "Amen." and out and out[-1][0] == flowkind:
+            out[-1][1].append(e[1])
+        else:
+            out.append(e)
+    return out
+
+events = absorb_amen(events, "FLOW")
+for _e in events:
+    if len(_e) > 1 and isinstance(_e[1], dict) and isinstance(_e[1].get("zone"), list):
+        _e[1]["zone"] = absorb_amen(_e[1]["zone"], "FLOW0")
+
 PW, PH = 432.0, 648.0
 M_TOP, M_BOT = 54.0, 54.0
 M_IN, M_OUT = 61.2, 46.8
@@ -371,14 +387,12 @@ for ei, ev in enumerate(events):
         prev_kind = "OPENER"; continue
     if k == "PART":
         d = ev[1]
-        new_page("part")
+        new_page("opener")
         lab_lines = wrap(tokens_plain(f"Part {d['num']}"), "Caveat", 20, lambda li: TW)
         tit_lines = wrap(tokens_plain(d["title"]), "Caveat", 40, lambda li: TW)
-        tot = 24 + 8 + len(tit_lines) * 44
-        pdf.set_xy(pdf.x0, (PH - tot) / 2 + 18)
         draw_lines(lab_lines, "Caveat", 20, 24, "C", 0, 0, 8)
         draw_lines(tit_lines, "Caveat", 40, 44, "C")
-        new_page("opener")
+        pdf.set_y(pdf.get_y() + 18)
         if d["chapter"]:
             numword, ti_, si_ = d["chapter"]
             if ti_ is not None:
