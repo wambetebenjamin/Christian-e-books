@@ -296,12 +296,7 @@ def render_walked(evts, idxs):
             body_render(eidx, 0)
             prev_was_head = False
 
-def render_opener_intro(zev, force_break=False):
-    """Intro page holds ONLY the headline block (already drawn by the
-    caller) and its scripture — plain SCRIPTURE events plus a
-    'Key Scripture' heading with its quotation. Everything else in the
-    zone (Chapter Theme, Life Question, Opening Reflection, body text)
-    starts on the next page."""
+def split_intro(zev):
     intro = []; rest = []
     i = 0
     while i < len(zev):
@@ -316,6 +311,42 @@ def render_opener_intro(zev, force_break=False):
         else:
             rest.append(e)
         i += 1
+    return intro, rest
+
+def intro_height(intro):
+    h = 0
+    for e in intro:
+        if e[0] == "SCRIPTURE":
+            if e[1] is not None:
+                toks = [(w, "I") for w, _st in tokens_of(e[1])]
+                h += 10 + len(wrap(toks, "EBG", 11.5, lambda li: TW)) * 16.5 + 2
+            if e[2] is not None:
+                h += 28
+        elif e[0] == "SUBHEAD":
+            h += 36
+    return h
+
+def header_height(head=None, title=None, sub=None):
+    h = 0
+    if head:
+        h += len(wrap(tokens_plain(head, ""), "EBG", 13, lambda li: TW)) * 16 + 10
+    if title:
+        h += len(wrap(tokens_plain(title, ""), "EBGM", 30, lambda li: TW)) * 34 + 12
+    if sub:
+        h += len(wrap(tokens_plain(sub, "I"), "EBG", 13, lambda li: TW)) * 17 + 16
+    return h
+
+def centre_block(total_h):
+    """Start an opener intro block in the middle of the page (vertically)."""
+    pdf.set_xy(pdf.x0, M_TOP + max(0.0, (TH - total_h) / 2))
+
+def render_opener_intro(zev, force_break=False):
+    """Intro page holds ONLY the headline block (already drawn by the
+    caller, vertically centred) and its scripture — plain SCRIPTURE
+    events plus a 'Key Scripture' heading with its quotation. Everything
+    else in the zone (Chapter Theme, Life Question, Opening Reflection,
+    body text) starts on the next page."""
+    intro, rest = split_intro(zev)
     if intro:
         zone_render(intro)
     if rest or force_break:
@@ -400,6 +431,9 @@ for ei, ev in enumerate(events):
     if k == "SECTION_OPEN":
         d = ev[1]
         new_page("opener")
+        _intro, _rest = split_intro(d["zone"])
+        centre_block(header_height(d["head"], T[d["title"]] if d["title"] is not None else None,
+                                    T[d["quote"]] if d["quote"] else None) + intro_height(_intro))
         opener_header(d["head"], T[d["title"]] if d["title"] is not None else None,
                       T[d["quote"]] if d["quote"] else None)
         render_opener_intro(d["zone"], force_break=True)
@@ -407,6 +441,14 @@ for ei, ev in enumerate(events):
     if k == "CHAPTER_OPEN":
         d = ev[1]
         new_page("opener")
+        _ch_h = 0
+        if d["title"] is not None:
+            _ch_h = header_height(f"Chapter {d['numword']}", T[d["title"]],
+                                  T[d["sub"]] if d["sub"] is not None else None)
+        elif d["sub"] is not None:
+            _ch_h = header_height(f"Chapter {d['numword']}", None, T[d["sub"]])
+        _intro, _rest = split_intro(d["zone"])
+        centre_block(_ch_h + intro_height(_intro))
         if d["title"] is not None:
             opener_header(f"Chapter {d['numword']}", T[d["title"]],
                           T[d["sub"]] if d["sub"] is not None else None)
@@ -419,6 +461,13 @@ for ei, ev in enumerate(events):
         new_page("opener")
         lab_lines = wrap(tokens_plain(f"Part {d['num']}"), "Caveat", 20, lambda li: TW)
         tit_lines = wrap(tokens_plain(d["title"]), "Caveat", 40, lambda li: TW)
+        _ch_h = 0
+        if d["chapter"] and d["chapter"][1] is not None:
+            _nw, _ti, _si = d["chapter"]
+            _ch_h = header_height(f"Chapter {_nw}", T[_ti], T[_si] if _si is not None else None)
+        _intro, _rest = split_intro(d["zone"])
+        centre_block(len(lab_lines) * 24 + 8 + len(tit_lines) * 44 + 18 + _ch_h
+                     + (36 if d.get("pre") is not None else 0) + intro_height(_intro))
         draw_lines(lab_lines, "Caveat", 20, 24, "C", 0, 0, 8)
         draw_lines(tit_lines, "Caveat", 40, 44, "C")
         pdf.set_y(pdf.get_y() + 18)
