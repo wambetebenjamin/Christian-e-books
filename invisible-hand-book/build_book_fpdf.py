@@ -59,7 +59,7 @@ for _e in events:
 
 PW, PH = 432.0, 648.0
 M_TOP, M_BOT = 54.0, 54.0
-M_IN, M_OUT = 61.2, 46.8
+M_IN, M_OUT = 54.0, 54.0
 TW, TH = PW - M_IN - M_OUT, PH - M_TOP - M_BOT  # 324 x 540
 OUT = os.path.join(ROOT, "THE-INVISIBLE-HAND-print.pdf")
 
@@ -337,8 +337,12 @@ def header_height(head=None, title=None, sub=None):
     return h
 
 def centre_block(total_h):
-    """Start an opener intro block in the middle of the page (vertically)."""
-    pdf.set_xy(pdf.x0, M_TOP + max(0.0, (TH - total_h) / 2))
+    """Start an opener intro block in the middle of the page (vertically),
+    compensating for trailing space-after so the visible text is centred."""
+    y0 = M_TOP + max(0.0, (TH - total_h) / 2) + 8
+    if total_h <= TH:
+        y0 = min(y0, M_TOP + TH - total_h)
+    pdf.set_xy(pdf.x0, y0)
 
 def render_opener_intro(zev, force_break=False):
     """Intro page holds ONLY the headline block (already drawn by the
