@@ -318,7 +318,7 @@ def render_opener_intro(zev, force_break=False):
         i += 1
     if intro:
         zone_render(intro)
-    if rest or (intro and force_break):
+    if rest or force_break:
         new_page("body")
         if rest:
             zone_render(rest)
@@ -402,7 +402,7 @@ for ei, ev in enumerate(events):
         new_page("opener")
         opener_header(d["head"], T[d["title"]] if d["title"] is not None else None,
                       T[d["quote"]] if d["quote"] else None)
-        render_opener_intro(d["zone"])
+        render_opener_intro(d["zone"], force_break=True)
         prev_kind = "OPENER"; continue
     if k == "CHAPTER_OPEN":
         d = ev[1]
